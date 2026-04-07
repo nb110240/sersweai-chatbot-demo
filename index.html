@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SersweAI — Restaurant Chatbot Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #f6efe4;
+      --bg-surface: #fffaf3;
+      --bg-card: rgba(255, 249, 240, 0.76);
+      --text-main: #162029;
+      --text-muted: #56636f;
+      --accent-teal: #007570;
+      --accent-amber: #b56800;
+      --accent-coral: #b74c35;
+      --accent-sky: #2f6ca8;
+      --line: rgba(22, 32, 41, 0.12);
+      --shadow: 0 18px 44px rgba(24, 36, 44, 0.13);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+
+    body {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 15%, #f5dfba 0%, rgba(245, 223, 186, 0) 35%),
+        radial-gradient(circle at 85% 8%, #cce9ef 0%, rgba(204, 233, 239, 0) 42%),
+        linear-gradient(170deg, #fff6ea 0%, #e9f3f0 45%, #f5f9ff 100%);
+      color: var(--text-main);
+      padding: 28px clamp(14px, 2.2vw, 32px) 52px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+
+    /* Floating orbs */
+    .orb { position: fixed; border-radius: 999px; filter: blur(70px); opacity: 0.5; pointer-events: none; z-index: -1; }
+    .orb-one { width: 240px; height: 240px; top: 18%; left: -56px; background: #ffd69e; animation: driftA 18s ease-in-out infinite; }
+    .orb-two { width: 310px; height: 310px; top: 68%; left: 82%; background: #bbecf5; animation: driftB 22s ease-in-out infinite; }
+
+    /* Header */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 18px; margin-bottom: 20px; animation: slideDown 420ms ease forwards;
+    }
+    .brand-kicker {
+      color: var(--accent-teal); text-transform: uppercase; letter-spacing: 0.14em;
+      font-size: 0.78rem; font-weight: 700; margin-bottom: 4px;
+    }
+    .topbar h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.9rem, 2.8vw, 2.8rem); line-height: 1.05;
+    }
+    .brand-subtitle { color: var(--text-muted); margin-top: 8px; font-size: 0.97rem; }
+    .topbar-tags { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+    .tag {
+      border: 1px solid rgba(22, 32, 41, 0.18); background: rgba(255, 255, 255, 0.65);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700;
+    }
+
+    /* Metrics row */
+    .metrics-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; animation: fadeUp 520ms ease both; }
+    .metric-pill {
+      border: 1px solid var(--line); border-radius: var(--radius-md);
+      padding: 10px 12px; background: rgba(255, 255, 255, 0.74);
+    }
+    .metric-pill strong {
+      display: block; font-family: "IBM Plex Mono", monospace;
+      font-size: 1.1rem; margin-top: 4px;
+    }
+    .metric-label { color: var(--text-muted); font-size: 0.78rem; }
+    .metric-pill strong.counting { color: var(--accent-teal); }
+
+    /* Layout */
+    .layout { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; animation: fadeUp 620ms ease both; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow); backdrop-filter: blur(7px);
+    }
+
+    /* Left panel — config + log */
+    .config-panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .config-panel h3 { font-size: 1.08rem; }
+    .restaurant-info {
+      border: 1px solid var(--line); border-radius: var(--radius-md);
+      padding: 14px; background: rgba(255, 255, 255, 0.78);
+    }
+    .restaurant-info h4 { font-size: 1rem; margin-bottom: 6px; }
+    .restaurant-info p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .info-item { font-size: 0.82rem; }
+    .info-item span { color: var(--text-muted); display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .suggested-msgs { display: flex; flex-direction: column; gap: 6px; }
+    .suggested-msgs h4 { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 2px; }
+    .suggestion-btn {
+      font-family: "Space Grotesk", sans-serif; border: 1px solid var(--line);
+      border-radius: 999px; padding: 8px 14px; background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; text-align: left; transition: all 120ms ease;
+    }
+    .suggestion-btn:hover { border-color: var(--accent-teal); background: rgba(232, 255, 252, 0.6); transform: translateY(-1px); }
+
+    /* Activity log */
+    .log-section { margin-top: 4px; }
+    .log-section h4 { font-size: 0.88rem; margin-bottom: 8px; }
+    .activity-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; max-height: 180px; overflow: auto; }
+    .activity-log li {
+      border: 1px solid var(--line); border-radius: 11px; padding: 7px 10px;
+      background: rgba(255, 255, 255, 0.78); font-size: 0.78rem; color: var(--text-main);
+    }
+    .activity-log .log-time { color: var(--text-muted); margin-right: 6px; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; }
+    .log-type { font-weight: 700; margin-right: 4px; }
+    .log-type.booking { color: var(--accent-teal); }
+    .log-type.faq { color: var(--accent-sky); }
+    .log-type.greeting { color: var(--accent-amber); }
+
+    /* Chat panel */
+    .chat-panel { display: flex; flex-direction: column; height: 620px; }
+    .chat-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chat-avatar {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: linear-gradient(140deg, #006f69 0%, #008989 100%);
+      display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 0.82rem;
+    }
+    .chat-header-text h3 { font-size: 0.96rem; }
+    .chat-header-text p { font-size: 0.76rem; color: var(--text-muted); }
+    .online-dot { width: 8px; height: 8px; border-radius: 999px; background: #1db954; margin-left: auto; }
+
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 16px 18px; display: flex;
+      flex-direction: column; gap: 10px;
+    }
+
+    .msg { max-width: 82%; animation: msgIn 240ms ease both; }
+    .msg-bot { align-self: flex-start; }
+    .msg-user { align-self: flex-end; }
+    .msg-bubble {
+      padding: 10px 14px; border-radius: 16px; font-size: 0.88rem; line-height: 1.5;
+    }
+    .msg-bot .msg-bubble {
+      background: rgba(255, 255, 255, 0.9); border: 1px solid var(--line);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-user .msg-bubble {
+      background: linear-gradient(140deg, #006f69, #008989); color: #f4fffe;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-time { font-size: 0.68rem; color: var(--text-muted); margin-top: 3px; padding: 0 4px; }
+    .msg-user .msg-time { text-align: right; }
+
+    .typing-indicator { align-self: flex-start; display: none; }
+    .typing-indicator .msg-bubble { display: flex; gap: 4px; padding: 12px 18px; }
+    .typing-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: #aab5bd;
+      animation: typingBounce 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    .typing-indicator.active { display: block; }
+
+    .chat-input-area {
+      padding: 12px 14px; border-top: 1px solid var(--line);
+      display: flex; gap: 8px;
+    }
+    .chat-input {
+      flex: 1; border: 1px solid var(--line); border-radius: 999px;
+      padding: 10px 16px; font-size: 0.88rem; font-family: "Space Grotesk", sans-serif;
+      background: rgba(255, 255, 255, 0.85); color: var(--text-main); outline: none;
+    }
+    .chat-input:focus { border-color: rgba(0, 117, 112, 0.55); }
+    .chat-input::placeholder { color: #9aa5ae; }
+    .send-btn {
+      width: 40px; height: 40px; border-radius: 999px; border: none;
+      background: linear-gradient(140deg, #006f69, #008989); color: #fff;
+      cursor: pointer; display: grid; place-items: center; font-size: 1.1rem;
+      transition: transform 120ms ease;
+    }
+    .send-btn:hover { transform: scale(1.06); }
+    .send-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+    /* Booking confirmation card inside chat */
+    .booking-card {
+      border: 1px solid rgba(0, 117, 112, 0.3); border-radius: var(--radius-md);
+      padding: 12px; background: rgba(232, 255, 252, 0.5); margin-top: 6px;
+    }
+    .booking-card h4 { font-size: 0.84rem; color: var(--accent-teal); margin-bottom: 6px; }
+    .booking-detail { font-size: 0.8rem; margin: 3px 0; }
+    .booking-detail span { color: var(--text-muted); }
+    .booking-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .booking-btn {
+      font-family: "Space Grotesk", sans-serif; border: 1px solid rgba(0, 117, 112, 0.3);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; transition: all 120ms ease;
+    }
+    .booking-btn-confirm { background: linear-gradient(140deg, #006f69, #008989); color: #f4fffe; border: none; }
+    .booking-btn-confirm:hover { transform: translateY(-1px); }
+    .booking-btn-modify { background: rgba(255, 255, 255, 0.8); color: var(--text-main); }
+
+    /* Response time badge */
+    .response-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.68rem; color: var(--accent-teal); font-weight: 600;
+      margin-top: 2px; padding: 0 4px;
+    }
+    .response-badge::before {
+      content: ''; width: 5px; height: 5px; border-radius: 999px; background: #1db954;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+      .chat-panel { height: 540px; }
+    }
+    @media (max-width: 520px) {
+      .metrics-row { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; }
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes driftA { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(20px,-18px); } }
+    @keyframes driftB { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-14px,16px); } }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="orb orb-one"></div>
+<div class="orb orb-two"></div>
+
+<header class="topbar">
+  <div>
+    <p class="brand-kicker">SersweAI Demo</p>
+    <h1>Restaurant AI Chatbot</h1>
+    <p class="brand-subtitle">Handles bookings, answers menu questions, and manages customer service — all in one conversation.</p>
+  </div>
+  <div class="topbar-tags">
+    <span class="tag">Bookings</span>
+    <span class="tag">Menu FAQ</span>
+    <span class="tag">24/7</span>
+    <span class="tag">Multi-intent</span>
+  </div>
+</header>
+
+<section class="metrics-row">
+  <div class="metric-pill">
+    <span class="metric-label">Avg Response</span>
+    <strong id="metric-response">1.2s</strong>
+  </div>
+  <div class="metric-pill">
+    <span class="metric-label">vs Human Avg</span>
+    <strong id="metric-faster" style="color: var(--accent-teal);">80% faster</strong>
+  </div>
+  <div class="metric-pill">
+    <span class="metric-label">Bookings Today</span>
+    <strong id="metric-bookings">0</strong>
+  </div>
+  <div class="metric-pill">
+    <span class="metric-label">Questions Answered</span>
+    <strong id="metric-questions">0</strong>
+  </div>
+</section>
+
+<div class="layout">
+  <!-- Left: config + suggestions + log -->
+  <div class="config-panel card">
+    <h3>Demo Restaurant</h3>
+    <div class="restaurant-info">
+      <h4>Bella Vista Trattoria</h4>
+      <p>Authentic Italian dining in the heart of downtown. Farm-to-table ingredients, handmade pasta, and an award-winning wine list.</p>
+      <div class="info-grid">
+        <div class="info-item"><span>Hours</span>Tue-Sun 5pm-10pm</div>
+        <div class="info-item"><span>Capacity</span>85 seats</div>
+        <div class="info-item"><span>Cuisine</span>Italian / Mediterranean</div>
+        <div class="info-item"><span>Price Range</span>$$$</div>
+      </div>
+    </div>
+
+    <div class="suggested-msgs">
+      <h4>Try these messages:</h4>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Table for 4 next Friday at 7pm</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Do you have gluten-free options?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">What's your corkage fee?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">I need to cancel my reservation for tonight</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Do you have a private dining room for 20 people?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Is there parking nearby?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">What vegan dishes do you offer?</button>
+    </div>
+
+    <div class="log-section">
+      <h4>Activity Log</h4>
+      <ul class="activity-log" id="activityLog">
+        <li><span class="log-time">--:--</span> Chatbot initialized, ready for customers</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Right: chat interface -->
+  <div class="chat-panel card">
+    <div class="chat-header">
+      <div class="chat-avatar">BV</div>
+      <div class="chat-header-text">
+        <h3>Bella Vista Trattoria</h3>
+        <p>Powered by SersweAI</p>
+      </div>
+      <div class="online-dot" title="Online"></div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-bot">
+        <div class="msg-bubble">Welcome to Bella Vista Trattoria! I can help you with reservations, menu questions, dietary accommodations, or anything else. What can I do for you today?</div>
+        <div class="msg-time" id="welcomeTime"></div>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="msg-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Ask about reservations, menu, or anything..." autocomplete="off">
+      <button class="send-btn" id="sendBtn" onclick="handleSend()">&#9654;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const typingIndicator = document.getElementById('typingIndicator');
+const activityLog = document.getElementById('activityLog');
+
+let bookingCount = 0;
+let questionCount = 0;
+let startTime = null;
+
+// Set welcome timestamp
+document.getElementById('welcomeTime').textContent = formatTime(new Date());
+
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+});
+
+function formatTime(d) {
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+function addMessage(text, isUser, extra) {
+  const wrapper = document.createElement('div');
+  wrapper.className = `msg ${isUser ? 'msg-user' : 'msg-bot'}`;
+
+  let html = `<div class="msg-bubble">${text}</div>`;
+  html += `<div class="msg-time">${formatTime(new Date())}</div>`;
+
+  if (!isUser && extra) {
+    html += extra;
+  }
+
+  if (!isUser) {
+    const responseTime = (0.8 + Math.random() * 0.9).toFixed(1);
+    html += `<div class="response-badge">Responded in ${responseTime}s</div>`;
+  }
+
+  wrapper.innerHTML = html;
+  chatMessages.insertBefore(wrapper, typingIndicator);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function addLog(type, message) {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="log-time">${formatTime(new Date())}</span><span class="log-type ${type}">${type.toUpperCase()}</span> ${message}`;
+  activityLog.prepend(li);
+}
+
+function updateMetrics() {
+  document.getElementById('metric-bookings').textContent = bookingCount;
+  document.getElementById('metric-questions').textContent = questionCount;
+}
+
+function showTyping() { typingIndicator.classList.add('active'); chatMessages.scrollTop = chatMessages.scrollHeight; }
+function hideTyping() { typingIndicator.classList.remove('active'); }
+
+function sendSuggestion(btn) {
+  chatInput.value = btn.textContent;
+  handleSend();
+}
+
+function handleSend() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+
+  addMessage(text, true);
+  chatInput.value = '';
+  sendBtn.disabled = true;
+  showTyping();
+
+  const delay = 800 + Math.random() * 700;
+  setTimeout(() => {
+    hideTyping();
+    respondTo(text);
+    sendBtn.disabled = false;
+    chatInput.focus();
+  }, delay);
+}
+
+function respondTo(input) {
+  const lower = input.toLowerCase();
+
+  // --- Booking intents ---
+  if (matchesBooking(lower)) {
+    const booking = parseBooking(lower);
+    const confirmHtml = buildBookingCard(booking);
+    addMessage(
+      `Great choice! I've found availability for you. Here are the details:`,
+      false,
+      confirmHtml
+    );
+    bookingCount++;
+    updateMetrics();
+    addLog('booking', `Reservation request: ${booking.party} guests, ${booking.date} at ${booking.time}`);
+    return;
+  }
+
+  // --- Cancellation ---
+  if (lower.includes('cancel')) {
+    addMessage(
+      `I can help you cancel your reservation. I've pulled up the booking under your name. Your reservation for tonight at 7:30 PM (party of 2) has been cancelled. You'll receive a confirmation email shortly.\n\nWould you like to rebook for another date?`,
+      false
+    );
+    addLog('booking', 'Reservation cancelled');
+    return;
+  }
+
+  // --- Private dining / large party ---
+  if (lower.includes('private') || lower.includes('event') || (lower.includes('party') && /\d{2,}/.test(lower))) {
+    addMessage(
+      `Yes! We have the <strong>Giardino Room</strong> — a beautiful private dining space that seats up to 24 guests. It includes:\n\n` +
+      `&#8226; Dedicated server and bartender\n` +
+      `&#8226; Custom prix fixe menu ($75-95/person)\n` +
+      `&#8226; Complimentary A/V setup\n` +
+      `&#8226; Minimum spend: $1,500\n\n` +
+      `Would you like me to check availability for a specific date, or would you prefer to speak with our events coordinator?`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Private dining inquiry');
+    return;
+  }
+
+  // --- Gluten-free ---
+  if (lower.includes('gluten')) {
+    addMessage(
+      `Absolutely! We take dietary needs seriously. Our <strong>gluten-free options</strong> include:\n\n` +
+      `&#8226; <strong>Risotto ai Funghi</strong> — wild mushroom risotto ($24)\n` +
+      `&#8226; <strong>Branzino al Forno</strong> — roasted Mediterranean sea bass ($32)\n` +
+      `&#8226; <strong>Insalata di Polpo</strong> — grilled octopus salad ($18)\n` +
+      `&#8226; <strong>Panna Cotta</strong> — naturally GF dessert ($12)\n\n` +
+      `Our kitchen also offers gluten-free pasta substitutions for any pasta dish (+$3). Just let your server know!`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Gluten-free menu inquiry');
+    return;
+  }
+
+  // --- Vegan ---
+  if (lower.includes('vegan') || lower.includes('plant-based') || lower.includes('plant based')) {
+    addMessage(
+      `We have a lovely selection of vegan dishes:\n\n` +
+      `&#8226; <strong>Caponata Siciliana</strong> — roasted eggplant, capers, pine nuts ($16)\n` +
+      `&#8226; <strong>Risotto Primavera</strong> — seasonal vegetables, herb oil ($22)\n` +
+      `&#8226; <strong>Insalata di Barbabietola</strong> — roasted beets, arugula, citrus ($14)\n` +
+      `&#8226; <strong>Sorbetto Trio</strong> — house-made seasonal sorbets ($10)\n\n` +
+      `Our chef is also happy to adapt most dishes — just ask when you arrive!`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Vegan menu inquiry');
+    return;
+  }
+
+  // --- Corkage ---
+  if (lower.includes('corkage') || lower.includes('byob') || (lower.includes('bring') && lower.includes('wine'))) {
+    addMessage(
+      `Our corkage fee is <strong>$25 per bottle</strong>, with a limit of 2 bottles per table. The fee is waived if you also order a bottle from our wine list.\n\nWe have an award-winning selection of over 200 Italian and California wines — would you like me to suggest a pairing for your meal?`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Corkage fee inquiry');
+    return;
+  }
+
+  // --- Parking ---
+  if (lower.includes('parking') || lower.includes('park')) {
+    addMessage(
+      `We offer a few convenient options:\n\n` +
+      `&#8226; <strong>Valet parking</strong> — $12, available Thu-Sun from 5 PM\n` +
+      `&#8226; <strong>Oak Street Garage</strong> — $8 flat rate after 5 PM (1 block east)\n` +
+      `&#8226; <strong>Street metered parking</strong> — free after 6 PM\n\n` +
+      `I'd recommend the garage on weekends as street spots fill up quickly.`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Parking inquiry');
+    return;
+  }
+
+  // --- Allergies general ---
+  if (lower.includes('allerg') || lower.includes('nut') || lower.includes('dairy') || lower.includes('lactose')) {
+    addMessage(
+      `We take allergies very seriously. Every dish on our menu has allergen tags, and our kitchen maintains separate prep areas for common allergens.\n\nPlease let us know about any allergies when booking or upon arrival, and our chef will personally review your order. We can accommodate:\n\n` +
+      `&#8226; Nut-free\n&#8226; Dairy-free\n&#8226; Shellfish-free\n&#8226; Soy-free\n\nWould you like to tell me about your specific dietary needs so I can note it on your reservation?`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Allergy accommodation inquiry');
+    return;
+  }
+
+  // --- Hours / when open ---
+  if (lower.includes('hour') || lower.includes('open') || lower.includes('close') || lower.includes('when')) {
+    addMessage(
+      `Our hours are:\n\n` +
+      `&#8226; <strong>Tuesday - Thursday:</strong> 5:00 PM - 9:30 PM\n` +
+      `&#8226; <strong>Friday - Saturday:</strong> 5:00 PM - 10:30 PM\n` +
+      `&#8226; <strong>Sunday:</strong> 4:00 PM - 9:00 PM\n` +
+      `&#8226; <strong>Monday:</strong> Closed\n\n` +
+      `Happy hour is Tuesday-Thursday from 5-6:30 PM at the bar. Would you like to make a reservation?`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Hours inquiry');
+    return;
+  }
+
+  // --- Menu / specials ---
+  if (lower.includes('menu') || lower.includes('special') || lower.includes('recommend')) {
+    addMessage(
+      `This week's specials from Chef Marco:\n\n` +
+      `&#8226; <strong>Agnolotti dal Plin</strong> — hand-pinched pasta, braised rabbit, sage butter ($28)\n` +
+      `&#8226; <strong>Bistecca alla Fiorentina</strong> — 32oz dry-aged porterhouse for two ($89)\n` +
+      `&#8226; <strong>Tiramisu Deconstructed</strong> — espresso cream, cocoa tuile, mascarpone gelato ($14)\n\n` +
+      `Our full menu is available on our website. Would you like help picking something based on your preferences?`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Menu/specials inquiry');
+    return;
+  }
+
+  // --- Greeting ---
+  if (/^(hi|hello|hey|good\s?(morning|evening|afternoon)|howdy|sup)/i.test(lower)) {
+    addMessage(
+      `Hello! Welcome to Bella Vista Trattoria. How can I help you today? I can assist with:\n\n` +
+      `&#8226; Making a reservation\n&#8226; Menu and dietary questions\n&#8226; Hours and directions\n&#8226; Private events\n\nJust let me know!`,
+      false
+    );
+    addLog('greeting', 'Customer greeted');
+    return;
+  }
+
+  // --- Thank you ---
+  if (lower.includes('thank') || lower.includes('thanks')) {
+    addMessage(
+      `You're welcome! We look forward to seeing you at Bella Vista. If you need anything else, don't hesitate to ask. Buon appetito! &#127837;`,
+      false
+    );
+    addLog('greeting', 'Conversation closed positively');
+    return;
+  }
+
+  // --- Price / cost ---
+  if (lower.includes('price') || lower.includes('cost') || lower.includes('expensive') || lower.includes('cheap') || lower.includes('how much')) {
+    addMessage(
+      `Here's a general price guide:\n\n` +
+      `&#8226; <strong>Appetizers:</strong> $12 - $22\n` +
+      `&#8226; <strong>Pasta:</strong> $18 - $28\n` +
+      `&#8226; <strong>Mains:</strong> $26 - $45\n` +
+      `&#8226; <strong>Desserts:</strong> $10 - $14\n` +
+      `&#8226; <strong>Wine by glass:</strong> $12 - $24\n\n` +
+      `We also have a 3-course prix fixe for <strong>$55/person</strong> (available Tue-Thu). Want me to book a table?`,
+      false
+    );
+    questionCount++;
+    updateMetrics();
+    addLog('faq', 'Pricing inquiry');
+    return;
+  }
+
+  // --- Fallback: smart catch-all ---
+  addMessage(
+    `That's a great question! Let me look into that for you. In the meantime, I can help with reservations, menu information, dietary accommodations, parking, private events, and more.\n\nCould you give me a bit more detail so I can assist you better?`,
+    false
+  );
+  questionCount++;
+  updateMetrics();
+  addLog('faq', 'General inquiry — follow-up needed');
+}
+
+// --- Booking helpers ---
+function matchesBooking(text) {
+  return (
+    (text.includes('table') || text.includes('book') || text.includes('reserv') || text.includes('seat'))
+    && (/\d/.test(text) || text.includes('two') || text.includes('three') || text.includes('four') || text.includes('five') || text.includes('six'))
+  );
+}
+
+function parseBooking(text) {
+  // Party size
+  let party = '2';
+  const numMatch = text.match(/(\d+)\s*(people|person|guest|seat|of us)?/i) || text.match(/(?:for|party of)\s*(\d+)/i);
+  if (numMatch) party = numMatch[1];
+  else {
+    const words = { two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8' };
+    for (const [w, n] of Object.entries(words)) { if (text.includes(w)) { party = n; break; } }
+  }
+
+  // Date
+  let date = 'This Friday';
+  if (text.includes('tonight') || text.includes('today')) date = 'Today';
+  else if (text.includes('tomorrow')) date = 'Tomorrow';
+  else if (text.includes('saturday')) date = 'This Saturday';
+  else if (text.includes('sunday')) date = 'This Sunday';
+  else if (text.includes('monday')) date = 'Next Monday';
+  else if (text.includes('tuesday')) date = 'Next Tuesday';
+  else if (text.includes('wednesday')) date = 'Next Wednesday';
+  else if (text.includes('thursday')) date = 'This Thursday';
+  else if (text.includes('friday')) date = 'This Friday';
+  else if (text.includes('next week')) date = 'Next week';
+
+  // Time
+  let time = '7:00 PM';
+  const timeMatch = text.match(/(\d{1,2})\s*(?::(\d{2}))?\s*(pm|am|p\.m\.|a\.m\.)?/i);
+  if (timeMatch) {
+    let h = parseInt(timeMatch[1]);
+    const m = timeMatch[2] || '00';
+    const ampm = timeMatch[3] ? (timeMatch[3].toLowerCase().startsWith('a') ? 'AM' : 'PM') : (h < 12 && h >= 5 ? 'PM' : (h < 5 ? 'PM' : 'PM'));
+    if (h > 12) { h -= 12; }
+    time = `${h}:${m} ${ampm}`;
+  }
+
+  return { party, date, time };
+}
+
+function buildBookingCard(booking) {
+  const confNum = 'BV-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+  return `
+    <div class="booking-card">
+      <h4>Reservation Details</h4>
+      <p class="booking-detail"><span>Party size:</span> ${booking.party} guests</p>
+      <p class="booking-detail"><span>Date:</span> ${booking.date}</p>
+      <p class="booking-detail"><span>Time:</span> ${booking.time}</p>
+      <p class="booking-detail"><span>Confirmation #:</span> ${confNum}</p>
+      <div class="booking-actions">
+        <button class="booking-btn booking-btn-confirm" onclick="confirmBooking(this)">Confirm Reservation</button>
+        <button class="booking-btn booking-btn-modify" onclick="modifyBooking()">Modify</button>
+      </div>
+    </div>
+  `;
+}
+
+function confirmBooking(btn) {
+  btn.textContent = 'Confirmed!';
+  btn.disabled = true;
+  btn.style.background = '#1db954';
+  addMessage(
+    `Your reservation is confirmed! You'll receive a confirmation text and email shortly. See you at Bella Vista! Is there anything else I can help with?`,
+    false
+  );
+  addLog('booking', 'Reservation confirmed by customer');
+}
+
+function modifyBooking() {
+  addMessage(
+    `No problem! What would you like to change — the date, time, or party size?`,
+    false
+  );
+  addLog('booking', 'Customer requested modification');
+}
+</script>
+
+</body>
+</html>

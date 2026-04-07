@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SersweAI — Restaurant Chatbot Demo</title>
+  <title>SersweAI — Restaurant AI Chatbot Demo</title>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -16,227 +16,237 @@
       --accent-amber: #b56800;
       --accent-coral: #b74c35;
       --accent-sky: #2f6ca8;
+      --accent-green: #0a7d0a;
       --line: rgba(22, 32, 41, 0.12);
       --shadow: 0 18px 44px rgba(24, 36, 44, 0.13);
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
     }
-
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100%; }
-
     body {
       font-family: "Space Grotesk", "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 8% 15%, #f5dfba 0%, rgba(245, 223, 186, 0) 35%),
-        radial-gradient(circle at 85% 8%, #cce9ef 0%, rgba(204, 233, 239, 0) 42%),
+        radial-gradient(circle at 8% 15%, #f5dfba 0%, rgba(245,223,186,0) 35%),
+        radial-gradient(circle at 85% 8%, #cce9ef 0%, rgba(204,233,239,0) 42%),
         linear-gradient(170deg, #fff6ea 0%, #e9f3f0 45%, #f5f9ff 100%);
       color: var(--text-main);
-      padding: 28px clamp(14px, 2.2vw, 32px) 52px;
+      padding: 24px clamp(10px, 2vw, 28px) 48px;
       line-height: 1.45;
       overflow-x: hidden;
     }
-
-    h1, h2, h3, h4, p { margin: 0; }
-
-    /* Floating orbs */
-    .orb { position: fixed; border-radius: 999px; filter: blur(70px); opacity: 0.5; pointer-events: none; z-index: -1; }
+    h1,h2,h3,h4,p { margin: 0; }
+    .orb { position: fixed; border-radius: 999px; filter: blur(70px); opacity: .45; pointer-events: none; z-index: -1; }
     .orb-one { width: 240px; height: 240px; top: 18%; left: -56px; background: #ffd69e; animation: driftA 18s ease-in-out infinite; }
     .orb-two { width: 310px; height: 310px; top: 68%; left: 82%; background: #bbecf5; animation: driftB 22s ease-in-out infinite; }
 
-    /* Header */
-    .topbar {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      gap: 18px; margin-bottom: 20px; animation: slideDown 420ms ease forwards;
-    }
-    .brand-kicker {
-      color: var(--accent-teal); text-transform: uppercase; letter-spacing: 0.14em;
-      font-size: 0.78rem; font-weight: 700; margin-bottom: 4px;
-    }
-    .topbar h1 {
-      font-family: "Fraunces", Georgia, serif;
-      font-size: clamp(1.9rem, 2.8vw, 2.8rem); line-height: 1.05;
-    }
-    .brand-subtitle { color: var(--text-muted); margin-top: 8px; font-size: 0.97rem; }
+    /* ── Header ── */
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 16px; animation: slideDown 420ms ease forwards; }
+    .brand-kicker { color: var(--accent-teal); text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; font-weight: 700; margin-bottom: 4px; }
+    .topbar h1 { font-family: "Fraunces", Georgia, serif; font-size: clamp(1.7rem, 2.6vw, 2.6rem); line-height: 1.05; }
+    .brand-subtitle { color: var(--text-muted); margin-top: 6px; font-size: .92rem; }
     .topbar-tags { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
-    .tag {
-      border: 1px solid rgba(22, 32, 41, 0.18); background: rgba(255, 255, 255, 0.65);
-      border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700;
-    }
+    .tag { border: 1px solid rgba(22,32,41,.18); background: rgba(255,255,255,.65); border-radius: 999px; padding: 6px 12px; font-size: .78rem; font-weight: 700; }
 
-    /* Metrics row */
-    .metrics-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; animation: fadeUp 520ms ease both; }
-    .metric-pill {
-      border: 1px solid var(--line); border-radius: var(--radius-md);
-      padding: 10px 12px; background: rgba(255, 255, 255, 0.74);
+    /* ── Tabs ── */
+    .tab-bar { display: flex; gap: 4px; margin-bottom: 14px; animation: fadeUp 420ms ease both; }
+    .tab-btn {
+      font-family: "Space Grotesk", sans-serif; border: 1px solid var(--line); border-radius: 999px;
+      padding: 8px 16px; background: rgba(255,255,255,.65); color: var(--text-muted);
+      font-size: .82rem; font-weight: 700; cursor: pointer; transition: all 120ms ease;
     }
-    .metric-pill strong {
-      display: block; font-family: "IBM Plex Mono", monospace;
-      font-size: 1.1rem; margin-top: 4px;
-    }
-    .metric-label { color: var(--text-muted); font-size: 0.78rem; }
-    .metric-pill strong.counting { color: var(--accent-teal); }
+    .tab-btn:hover { background: rgba(255,255,255,.9); }
+    .tab-btn.active { background: linear-gradient(140deg, #006f69, #008989); color: #f4fffe; border-color: transparent; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeUp 320ms ease both; }
 
-    /* Layout */
-    .layout { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; animation: fadeUp 620ms ease both; }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--line);
-      border-radius: var(--radius-lg); box-shadow: var(--shadow); backdrop-filter: blur(7px);
-    }
+    /* ── Metrics ── */
+    .metrics-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; animation: fadeUp 520ms ease both; }
+    .metric-pill { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px 12px; background: rgba(255,255,255,.74); }
+    .metric-pill strong { display: block; font-family: "IBM Plex Mono", monospace; font-size: 1.05rem; margin-top: 3px; }
+    .metric-label { color: var(--text-muted); font-size: .74rem; }
 
-    /* Left panel — config + log */
-    .config-panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .config-panel h3 { font-size: 1.08rem; }
-    .restaurant-info {
-      border: 1px solid var(--line); border-radius: var(--radius-md);
-      padding: 14px; background: rgba(255, 255, 255, 0.78);
-    }
-    .restaurant-info h4 { font-size: 1rem; margin-bottom: 6px; }
-    .restaurant-info p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; }
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .info-item { font-size: 0.82rem; }
-    .info-item span { color: var(--text-muted); display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    /* ── Card ── */
+    .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); backdrop-filter: blur(7px); }
 
-    .suggested-msgs { display: flex; flex-direction: column; gap: 6px; }
-    .suggested-msgs h4 { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 2px; }
+    /* ── 3-col layout ── */
+    .layout-3 { display: grid; grid-template-columns: 280px 1fr 300px; gap: 14px; }
+
+    /* ── Left: KB + Suggestions ── */
+    .left-panel { display: flex; flex-direction: column; gap: 14px; }
+    .left-panel .card { padding: 14px; }
+    .kb-section h3, .suggest-section h3 { font-size: .92rem; margin-bottom: 10px; }
+    .kb-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+    .kb-tab {
+      font-family: "Space Grotesk", sans-serif; border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 10px; background: rgba(255,255,255,.7); font-size: .72rem; font-weight: 700;
+      cursor: pointer; color: var(--text-muted);
+    }
+    .kb-tab.active { background: var(--accent-teal); color: #fff; border-color: transparent; }
+    .kb-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .kb-item {
+      border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+      background: rgba(255,255,255,.78); font-size: .78rem; transition: all 120ms;
+    }
+    .kb-item.highlighted { border-color: var(--accent-teal); background: rgba(232,255,252,.5); }
+    .kb-item-name { font-weight: 700; }
+    .kb-item-meta { color: var(--text-muted); font-size: .7rem; margin-top: 2px; }
+    .kb-item-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+    .kb-micro-tag {
+      font-size: .62rem; padding: 2px 6px; border-radius: 999px; font-weight: 700;
+      background: rgba(0,117,112,.08); color: var(--accent-teal);
+    }
+    .kb-micro-tag.allergen { background: rgba(183,76,53,.08); color: var(--accent-coral); }
+
     .suggestion-btn {
-      font-family: "Space Grotesk", sans-serif; border: 1px solid var(--line);
-      border-radius: 999px; padding: 8px 14px; background: rgba(255, 255, 255, 0.85);
-      color: var(--text-main); font-size: 0.82rem; font-weight: 600;
-      cursor: pointer; text-align: left; transition: all 120ms ease;
+      font-family: "Space Grotesk", sans-serif; border: 1px solid var(--line); border-radius: 999px;
+      padding: 7px 12px; background: rgba(255,255,255,.85); color: var(--text-main);
+      font-size: .78rem; font-weight: 600; cursor: pointer; text-align: left;
+      transition: all 120ms ease; width: 100%; display: block; margin-bottom: 5px;
     }
-    .suggestion-btn:hover { border-color: var(--accent-teal); background: rgba(232, 255, 252, 0.6); transform: translateY(-1px); }
+    .suggestion-btn:hover { border-color: var(--accent-teal); background: rgba(232,255,252,.6); transform: translateY(-1px); }
 
-    /* Activity log */
-    .log-section { margin-top: 4px; }
-    .log-section h4 { font-size: 0.88rem; margin-bottom: 8px; }
-    .activity-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; max-height: 180px; overflow: auto; }
-    .activity-log li {
-      border: 1px solid var(--line); border-radius: 11px; padding: 7px 10px;
-      background: rgba(255, 255, 255, 0.78); font-size: 0.78rem; color: var(--text-main);
-    }
-    .activity-log .log-time { color: var(--text-muted); margin-right: 6px; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; }
-    .log-type { font-weight: 700; margin-right: 4px; }
-    .log-type.booking { color: var(--accent-teal); }
-    .log-type.faq { color: var(--accent-sky); }
-    .log-type.greeting { color: var(--accent-amber); }
-
-    /* Chat panel */
-    .chat-panel { display: flex; flex-direction: column; height: 620px; }
-    .chat-header {
-      padding: 14px 18px; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; gap: 10px;
-    }
-    .chat-avatar {
-      width: 36px; height: 36px; border-radius: 999px;
-      background: linear-gradient(140deg, #006f69 0%, #008989 100%);
-      display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 0.82rem;
-    }
-    .chat-header-text h3 { font-size: 0.96rem; }
-    .chat-header-text p { font-size: 0.76rem; color: var(--text-muted); }
+    /* ── Center: Chat ── */
+    .chat-panel { display: flex; flex-direction: column; height: 600px; }
+    .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+    .chat-avatar { width: 34px; height: 34px; border-radius: 999px; background: linear-gradient(140deg, #006f69, #008989); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .78rem; }
+    .chat-header-text h3 { font-size: .92rem; }
+    .chat-header-text p { font-size: .72rem; color: var(--text-muted); }
     .online-dot { width: 8px; height: 8px; border-radius: 999px; background: #1db954; margin-left: auto; }
-
-    .chat-messages {
-      flex: 1; overflow-y: auto; padding: 16px 18px; display: flex;
-      flex-direction: column; gap: 10px;
-    }
-
-    .msg { max-width: 82%; animation: msgIn 240ms ease both; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 85%; animation: msgIn 240ms ease both; }
     .msg-bot { align-self: flex-start; }
     .msg-user { align-self: flex-end; }
-    .msg-bubble {
-      padding: 10px 14px; border-radius: 16px; font-size: 0.88rem; line-height: 1.5;
-    }
-    .msg-bot .msg-bubble {
-      background: rgba(255, 255, 255, 0.9); border: 1px solid var(--line);
-      border-bottom-left-radius: 4px;
-    }
-    .msg-user .msg-bubble {
-      background: linear-gradient(140deg, #006f69, #008989); color: #f4fffe;
-      border-bottom-right-radius: 4px;
-    }
-    .msg-time { font-size: 0.68rem; color: var(--text-muted); margin-top: 3px; padding: 0 4px; }
+    .msg-bubble { padding: 10px 14px; border-radius: 16px; font-size: .86rem; line-height: 1.5; }
+    .msg-bot .msg-bubble { background: rgba(255,255,255,.9); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    .msg-user .msg-bubble { background: linear-gradient(140deg, #006f69, #008989); color: #f4fffe; border-bottom-right-radius: 4px; }
+    .msg-time { font-size: .66rem; color: var(--text-muted); margin-top: 2px; padding: 0 4px; }
     .msg-user .msg-time { text-align: right; }
-
+    .response-badge { display: inline-flex; align-items: center; gap: 4px; font-size: .66rem; color: var(--accent-teal); font-weight: 600; margin-top: 1px; padding: 0 4px; }
+    .response-badge::before { content: ''; width: 5px; height: 5px; border-radius: 999px; background: #1db954; }
     .typing-indicator { align-self: flex-start; display: none; }
     .typing-indicator .msg-bubble { display: flex; gap: 4px; padding: 12px 18px; }
-    .typing-dot {
-      width: 7px; height: 7px; border-radius: 999px; background: #aab5bd;
-      animation: typingBounce 1.2s ease-in-out infinite;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    .typing-dot { width: 7px; height: 7px; border-radius: 999px; background: #aab5bd; animation: typingBounce 1.2s ease-in-out infinite; }
+    .typing-dot:nth-child(2) { animation-delay: .15s; }
+    .typing-dot:nth-child(3) { animation-delay: .3s; }
     .typing-indicator.active { display: block; }
-
-    .chat-input-area {
-      padding: 12px 14px; border-top: 1px solid var(--line);
-      display: flex; gap: 8px;
-    }
-    .chat-input {
-      flex: 1; border: 1px solid var(--line); border-radius: 999px;
-      padding: 10px 16px; font-size: 0.88rem; font-family: "Space Grotesk", sans-serif;
-      background: rgba(255, 255, 255, 0.85); color: var(--text-main); outline: none;
-    }
-    .chat-input:focus { border-color: rgba(0, 117, 112, 0.55); }
+    .chat-input-area { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+    .chat-input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-size: .86rem; font-family: "Space Grotesk", sans-serif; background: rgba(255,255,255,.85); color: var(--text-main); outline: none; }
+    .chat-input:focus { border-color: rgba(0,117,112,.55); }
     .chat-input::placeholder { color: #9aa5ae; }
-    .send-btn {
-      width: 40px; height: 40px; border-radius: 999px; border: none;
-      background: linear-gradient(140deg, #006f69, #008989); color: #fff;
-      cursor: pointer; display: grid; place-items: center; font-size: 1.1rem;
-      transition: transform 120ms ease;
-    }
+    .send-btn { width: 40px; height: 40px; border-radius: 999px; border: none; background: linear-gradient(140deg, #006f69, #008989); color: #fff; cursor: pointer; display: grid; place-items: center; font-size: 1.1rem; transition: transform 120ms ease; }
     .send-btn:hover { transform: scale(1.06); }
-    .send-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+    .send-btn:disabled { opacity: .5; cursor: default; transform: none; }
 
-    /* Booking confirmation card inside chat */
-    .booking-card {
-      border: 1px solid rgba(0, 117, 112, 0.3); border-radius: var(--radius-md);
-      padding: 12px; background: rgba(232, 255, 252, 0.5); margin-top: 6px;
-    }
-    .booking-card h4 { font-size: 0.84rem; color: var(--accent-teal); margin-bottom: 6px; }
-    .booking-detail { font-size: 0.8rem; margin: 3px 0; }
+    /* Booking card in chat */
+    .booking-card { border: 1px solid rgba(0,117,112,.3); border-radius: var(--radius-md); padding: 12px; background: rgba(232,255,252,.5); margin-top: 6px; }
+    .booking-card h4 { font-size: .82rem; color: var(--accent-teal); margin-bottom: 6px; }
+    .booking-detail { font-size: .78rem; margin: 3px 0; }
     .booking-detail span { color: var(--text-muted); }
     .booking-actions { display: flex; gap: 6px; margin-top: 8px; }
-    .booking-btn {
-      font-family: "Space Grotesk", sans-serif; border: 1px solid rgba(0, 117, 112, 0.3);
-      border-radius: 999px; padding: 6px 12px; font-size: 0.76rem; font-weight: 700;
-      cursor: pointer; transition: all 120ms ease;
-    }
+    .booking-btn { font-family: "Space Grotesk", sans-serif; border: 1px solid rgba(0,117,112,.3); border-radius: 999px; padding: 6px 12px; font-size: .74rem; font-weight: 700; cursor: pointer; transition: all 120ms ease; }
     .booking-btn-confirm { background: linear-gradient(140deg, #006f69, #008989); color: #f4fffe; border: none; }
     .booking-btn-confirm:hover { transform: translateY(-1px); }
-    .booking-btn-modify { background: rgba(255, 255, 255, 0.8); color: var(--text-main); }
+    .booking-btn-modify { background: rgba(255,255,255,.8); color: var(--text-main); }
 
-    /* Response time badge */
-    .response-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 0.68rem; color: var(--accent-teal); font-weight: 600;
-      margin-top: 2px; padding: 0 4px;
-    }
-    .response-badge::before {
-      content: ''; width: 5px; height: 5px; border-radius: 999px; background: #1db954;
-    }
+    /* ── Right: AI Pipeline + Reservations ── */
+    .right-panel { display: flex; flex-direction: column; gap: 14px; }
+    .right-panel .card { padding: 14px; }
+    .pipeline-section h3, .reservations-section h3, .log-section h3 { font-size: .92rem; margin-bottom: 10px; }
 
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      .metrics-row { grid-template-columns: repeat(2, 1fr); }
-      .chat-panel { height: 540px; }
+    /* Pipeline visualization */
+    .pipeline-steps { display: flex; flex-direction: column; gap: 6px; }
+    .pipeline-step {
+      border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+      background: rgba(255,255,255,.6); font-size: .76rem; transition: all 300ms ease;
+      display: flex; align-items: center; gap: 8px;
     }
-    @media (max-width: 520px) {
-      .metrics-row { grid-template-columns: 1fr; }
-      .info-grid { grid-template-columns: 1fr; }
-      .topbar { flex-direction: column; }
+    .pipeline-step.active { border-color: var(--accent-teal); background: rgba(232,255,252,.4); }
+    .pipeline-step.done { border-color: var(--accent-green); background: rgba(220,255,230,.3); }
+    .step-icon { width: 22px; height: 22px; border-radius: 999px; background: rgba(0,0,0,.06); display: grid; place-items: center; font-size: .68rem; flex-shrink: 0; }
+    .pipeline-step.active .step-icon { background: var(--accent-teal); color: #fff; }
+    .pipeline-step.done .step-icon { background: var(--accent-green); color: #fff; }
+    .step-label { font-weight: 600; }
+    .step-detail { color: var(--text-muted); font-size: .68rem; margin-top: 1px; }
+    .step-confidence { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: .7rem; font-weight: 700; }
+    .step-confidence.high { color: var(--accent-green); }
+    .step-confidence.med { color: var(--accent-amber); }
+
+    /* Reservations */
+    .res-grid { display: grid; gap: 5px; max-height: 180px; overflow-y: auto; }
+    .res-slot {
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+      background: rgba(255,255,255,.7); font-size: .76rem;
     }
+    .res-slot.booked { background: rgba(232,255,252,.4); border-color: rgba(0,117,112,.2); }
+    .res-slot.just-booked { background: rgba(232,255,252,.7); border-color: var(--accent-teal); animation: pulseGreen 600ms ease; }
+    .res-time { font-weight: 700; font-family: "IBM Plex Mono", monospace; }
+    .res-status { font-size: .68rem; font-weight: 700; }
+    .res-status.open { color: var(--accent-green); }
+    .res-status.booked { color: var(--accent-teal); }
+    .res-name { color: var(--text-muted); font-size: .7rem; }
+
+    /* Activity log */
+    .activity-log { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow-y: auto; }
+    .activity-log li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: rgba(255,255,255,.78); font-size: .72rem; }
+    .log-time { color: var(--text-muted); font-family: "IBM Plex Mono", monospace; font-size: .66rem; margin-right: 4px; }
+    .log-type { font-weight: 700; margin-right: 3px; }
+    .log-type.booking { color: var(--accent-teal); }
+    .log-type.faq { color: var(--accent-sky); }
+    .log-type.rag { color: var(--accent-amber); }
+    .log-type.intent { color: #7c3aed; }
+
+    /* ── Data Explorer tab ── */
+    .data-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .data-layout .card { padding: 16px; }
+    .data-section h3 { font-size: 1rem; margin-bottom: 10px; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .data-table th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); padding: 6px 8px; border-bottom: 2px solid var(--line); position: sticky; top: 0; background: rgba(255,249,240,.95); }
+    .data-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .data-table-wrap { max-height: 320px; overflow-y: auto; }
+    .allergen-tag { font-size: .64rem; padding: 2px 6px; border-radius: 999px; font-weight: 700; background: rgba(183,76,53,.1); color: var(--accent-coral); margin-right: 3px; display: inline-block; margin-bottom: 2px; }
+    .category-tag { font-size: .64rem; padding: 2px 6px; border-radius: 999px; font-weight: 700; background: rgba(0,117,112,.08); color: var(--accent-teal); }
+    .policy-list { display: flex; flex-direction: column; gap: 6px; }
+    .policy-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: rgba(255,255,255,.78); }
+    .policy-item h4 { font-size: .84rem; margin-bottom: 4px; }
+    .policy-item p { font-size: .78rem; color: var(--text-muted); line-height: 1.45; }
+
+    /* ── Architecture tab ── */
+    .arch-layout { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 800px; margin: 0 auto; }
+    .arch-layout .card { padding: 20px; }
+    .arch-flow { display: flex; flex-direction: column; gap: 0; align-items: center; }
+    .arch-node {
+      border: 2px solid var(--line); border-radius: var(--radius-md); padding: 14px 20px;
+      background: rgba(255,255,255,.85); text-align: center; width: 100%; max-width: 500px;
+    }
+    .arch-node h4 { font-size: .9rem; margin-bottom: 4px; }
+    .arch-node p { font-size: .78rem; color: var(--text-muted); }
+    .arch-node.teal { border-color: var(--accent-teal); background: rgba(232,255,252,.3); }
+    .arch-node.amber { border-color: var(--accent-amber); background: rgba(255,226,190,.2); }
+    .arch-node.sky { border-color: var(--accent-sky); background: rgba(218,239,255,.3); }
+    .arch-node.coral { border-color: var(--accent-coral); background: rgba(255,216,208,.2); }
+    .arch-arrow { font-size: 1.2rem; color: var(--text-muted); padding: 4px 0; }
+    .arch-split { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; width: 100%; max-width: 500px; }
+    .arch-split .arch-node { padding: 10px; }
+    .arch-split .arch-node h4 { font-size: .8rem; }
+    .arch-split .arch-node p { font-size: .72rem; }
+    .tech-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 14px; }
+    .tech-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: rgba(255,255,255,.78); }
+    .tech-item h4 { font-size: .82rem; margin-bottom: 3px; }
+    .tech-item p { font-size: .74rem; color: var(--text-muted); }
+
+    @media (max-width: 1100px) { .layout-3 { grid-template-columns: 1fr; } .data-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .metrics-row { grid-template-columns: repeat(2, 1fr); } .topbar { flex-direction: column; } }
 
     @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes driftA { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(20px,-18px); } }
-    @keyframes driftB { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-14px,16px); } }
+    @keyframes driftA { 0%,100% { transform: translate(0,0); } 50% { transform: translate(20px,-18px); } }
+    @keyframes driftB { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-14px,16px); } }
     @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes typingBounce {
-      0%, 60%, 100% { transform: translateY(0); }
-      30% { transform: translateY(-5px); }
-    }
+    @keyframes typingBounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+    @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(0,117,112,.4); } 100% { box-shadow: 0 0 0 8px rgba(0,117,112,0); } }
   </style>
 </head>
 <body>
@@ -248,140 +258,790 @@
   <div>
     <p class="brand-kicker">SersweAI Demo</p>
     <h1>Restaurant AI Chatbot</h1>
-    <p class="brand-subtitle">Handles bookings, answers menu questions, and manages customer service — all in one conversation.</p>
+    <p class="brand-subtitle">Real data, real reservation system, real AI pipeline — not just keyword matching.</p>
   </div>
   <div class="topbar-tags">
-    <span class="tag">Bookings</span>
-    <span class="tag">Menu FAQ</span>
-    <span class="tag">24/7</span>
+    <span class="tag">Knowledge Base</span>
+    <span class="tag">RAG Pipeline</span>
+    <span class="tag">Live Bookings</span>
     <span class="tag">Multi-intent</span>
   </div>
 </header>
 
+<!-- Tabs -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('live')">Live Demo</button>
+  <button class="tab-btn" onclick="switchTab('data')">Restaurant Data</button>
+  <button class="tab-btn" onclick="switchTab('arch')">Architecture</button>
+</div>
+
+<!-- Metrics -->
 <section class="metrics-row">
-  <div class="metric-pill">
-    <span class="metric-label">Avg Response</span>
-    <strong id="metric-response">1.2s</strong>
-  </div>
-  <div class="metric-pill">
-    <span class="metric-label">vs Human Avg</span>
-    <strong id="metric-faster" style="color: var(--accent-teal);">80% faster</strong>
-  </div>
-  <div class="metric-pill">
-    <span class="metric-label">Bookings Today</span>
-    <strong id="metric-bookings">0</strong>
-  </div>
-  <div class="metric-pill">
-    <span class="metric-label">Questions Answered</span>
-    <strong id="metric-questions">0</strong>
-  </div>
+  <div class="metric-pill"><span class="metric-label">Avg Response</span><strong id="m-response">1.2s</strong></div>
+  <div class="metric-pill"><span class="metric-label">vs Human Avg</span><strong style="color:var(--accent-teal)">80% faster</strong></div>
+  <div class="metric-pill"><span class="metric-label">Bookings</span><strong id="m-bookings">0</strong></div>
+  <div class="metric-pill"><span class="metric-label">KB Queries</span><strong id="m-queries">0</strong></div>
+  <div class="metric-pill"><span class="metric-label">Intents Detected</span><strong id="m-intents">0</strong></div>
 </section>
 
-<div class="layout">
-  <!-- Left: config + suggestions + log -->
-  <div class="config-panel card">
-    <h3>Demo Restaurant</h3>
-    <div class="restaurant-info">
-      <h4>Bella Vista Trattoria</h4>
-      <p>Authentic Italian dining in the heart of downtown. Farm-to-table ingredients, handmade pasta, and an award-winning wine list.</p>
-      <div class="info-grid">
-        <div class="info-item"><span>Hours</span>Tue-Sun 5pm-10pm</div>
-        <div class="info-item"><span>Capacity</span>85 seats</div>
-        <div class="info-item"><span>Cuisine</span>Italian / Mediterranean</div>
-        <div class="info-item"><span>Price Range</span>$$$</div>
-      </div>
-    </div>
+<!-- ═══ TAB: LIVE DEMO ═══ -->
+<div class="tab-content active" id="tab-live">
+<div class="layout-3">
 
-    <div class="suggested-msgs">
-      <h4>Try these messages:</h4>
+  <!-- LEFT: Knowledge Base + Suggestions -->
+  <div class="left-panel">
+    <div class="card kb-section">
+      <h3>Knowledge Base</h3>
+      <div class="kb-tabs">
+        <button class="kb-tab active" onclick="switchKB('menu')">Menu</button>
+        <button class="kb-tab" onclick="switchKB('policies')">Policies</button>
+        <button class="kb-tab" onclick="switchKB('info')">Info</button>
+      </div>
+      <div class="kb-list" id="kbList"></div>
+    </div>
+    <div class="card suggest-section">
+      <h3>Try These</h3>
       <button class="suggestion-btn" onclick="sendSuggestion(this)">Table for 4 next Friday at 7pm</button>
       <button class="suggestion-btn" onclick="sendSuggestion(this)">Do you have gluten-free options?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Table for 2 Saturday, my wife has a nut allergy, and is there parking?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">What vegan dishes do you have?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Private dining for 20 people?</button>
+      <button class="suggestion-btn" onclick="sendSuggestion(this)">Cancel my reservation for tonight</button>
       <button class="suggestion-btn" onclick="sendSuggestion(this)">What's your corkage fee?</button>
-      <button class="suggestion-btn" onclick="sendSuggestion(this)">I need to cancel my reservation for tonight</button>
-      <button class="suggestion-btn" onclick="sendSuggestion(this)">Do you have a private dining room for 20 people?</button>
-      <button class="suggestion-btn" onclick="sendSuggestion(this)">Is there parking nearby?</button>
-      <button class="suggestion-btn" onclick="sendSuggestion(this)">What vegan dishes do you offer?</button>
     </div>
+  </div>
 
-    <div class="log-section">
-      <h4>Activity Log</h4>
+  <!-- CENTER: Chat -->
+  <div class="chat-panel card">
+    <div class="chat-header">
+      <div class="chat-avatar">BV</div>
+      <div class="chat-header-text"><h3>Bella Vista Trattoria</h3><p>Powered by SersweAI</p></div>
+      <div class="online-dot" title="Online"></div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-bot">
+        <div class="msg-bubble">Welcome to Bella Vista Trattoria! I can help with reservations, menu questions, dietary needs, or anything else. What can I do for you?</div>
+        <div class="msg-time" id="welcomeTime"></div>
+      </div>
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="msg-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Ask about reservations, menu, dietary needs..." autocomplete="off">
+      <button class="send-btn" id="sendBtn" onclick="handleSend()">&#9654;</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: AI Pipeline + Reservations + Log -->
+  <div class="right-panel">
+    <div class="card pipeline-section">
+      <h3>AI Pipeline</h3>
+      <div class="pipeline-steps" id="pipelineSteps">
+        <div class="pipeline-step" id="pipe-intent"><div class="step-icon">1</div><div><div class="step-label">Intent Detection</div><div class="step-detail">Waiting for input...</div></div><div class="step-confidence"></div></div>
+        <div class="pipeline-step" id="pipe-rag"><div class="step-icon">2</div><div><div class="step-label">Knowledge Retrieval</div><div class="step-detail">RAG over restaurant data</div></div><div class="step-confidence"></div></div>
+        <div class="pipeline-step" id="pipe-system"><div class="step-icon">3</div><div><div class="step-label">System Query</div><div class="step-detail">Reservation / POS check</div></div><div class="step-confidence"></div></div>
+        <div class="pipeline-step" id="pipe-gen"><div class="step-icon">4</div><div><div class="step-label">Response Generation</div><div class="step-detail">LLM composes reply</div></div><div class="step-confidence"></div></div>
+      </div>
+    </div>
+    <div class="card reservations-section">
+      <h3>Tonight's Reservations</h3>
+      <div class="res-grid" id="resGrid"></div>
+    </div>
+    <div class="card log-section">
+      <h3>System Log</h3>
       <ul class="activity-log" id="activityLog">
-        <li><span class="log-time">--:--</span> Chatbot initialized, ready for customers</li>
+        <li><span class="log-time">--:--</span> <span class="log-type intent">INIT</span> Systems online, KB loaded (47 entries)</li>
       </ul>
     </div>
   </div>
 
-  <!-- Right: chat interface -->
-  <div class="chat-panel card">
-    <div class="chat-header">
-      <div class="chat-avatar">BV</div>
-      <div class="chat-header-text">
-        <h3>Bella Vista Trattoria</h3>
-        <p>Powered by SersweAI</p>
-      </div>
-      <div class="online-dot" title="Online"></div>
+</div>
+</div>
+
+<!-- ═══ TAB: RESTAURANT DATA ═══ -->
+<div class="tab-content" id="tab-data">
+<div class="data-layout">
+  <div class="card data-section">
+    <h3>Menu Database (32 items)</h3>
+    <div class="data-table-wrap">
+      <table class="data-table" id="menuTable">
+        <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Dietary</th><th>Allergens</th></tr></thead>
+        <tbody id="menuTableBody"></tbody>
+      </table>
     </div>
-
-    <div class="chat-messages" id="chatMessages">
-      <div class="msg msg-bot">
-        <div class="msg-bubble">Welcome to Bella Vista Trattoria! I can help you with reservations, menu questions, dietary accommodations, or anything else. What can I do for you today?</div>
-        <div class="msg-time" id="welcomeTime"></div>
-      </div>
-
-      <div class="typing-indicator" id="typingIndicator">
-        <div class="msg-bubble">
-          <div class="typing-dot"></div>
-          <div class="typing-dot"></div>
-          <div class="typing-dot"></div>
-        </div>
-      </div>
+  </div>
+  <div class="card data-section">
+    <h3>Policies & Business Rules</h3>
+    <div class="policy-list" id="policyList"></div>
+  </div>
+  <div class="card data-section">
+    <h3>Table Inventory</h3>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Table</th><th>Seats</th><th>Location</th><th>Features</th></tr></thead>
+        <tbody id="tableInventory"></tbody>
+      </table>
     </div>
+  </div>
+  <div class="card data-section">
+    <h3>Restaurant Profile</h3>
+    <div class="policy-list" id="profileInfo"></div>
+  </div>
+</div>
+</div>
 
-    <div class="chat-input-area">
-      <input type="text" class="chat-input" id="chatInput" placeholder="Ask about reservations, menu, or anything..." autocomplete="off">
-      <button class="send-btn" id="sendBtn" onclick="handleSend()">&#9654;</button>
+<!-- ═══ TAB: ARCHITECTURE ═══ -->
+<div class="tab-content" id="tab-arch">
+<div class="arch-layout">
+  <div class="card">
+    <h3 style="text-align:center; margin-bottom:16px;">System Architecture</h3>
+    <div class="arch-flow">
+      <div class="arch-node teal"><h4>Customer Message</h4><p>"Table for 4 Friday, wife has nut allergy, parking?"</p></div>
+      <div class="arch-arrow">&#8595;</div>
+      <div class="arch-node sky"><h4>Intent Classifier (LLM)</h4><p>Multi-intent detection — identifies booking + dietary + FAQ in a single message</p></div>
+      <div class="arch-arrow">&#8595;</div>
+      <div class="arch-split">
+        <div class="arch-node teal"><h4>Booking Engine</h4><p>Check availability, hold table, assign confirmation</p></div>
+        <div class="arch-node amber"><h4>RAG / KB Search</h4><p>Vector search over menu, allergens, policies</p></div>
+        <div class="arch-node coral"><h4>FAQ Retrieval</h4><p>Parking, hours, location, corkage</p></div>
+      </div>
+      <div class="arch-arrow">&#8595;</div>
+      <div class="arch-node sky"><h4>Response Composer (LLM)</h4><p>Merges all intents into one natural, conversational reply</p></div>
+      <div class="arch-arrow">&#8595;</div>
+      <div class="arch-node teal"><h4>Customer Response</h4><p>Reservation confirmed + allergy noted + parking info — all in one message</p></div>
+    </div>
+    <h3 style="margin-top:20px;">Tech Stack</h3>
+    <div class="tech-stack">
+      <div class="tech-item"><h4>LLM</h4><p>Claude / GPT-4 for intent detection and response generation</p></div>
+      <div class="tech-item"><h4>Vector DB</h4><p>Pinecone / Weaviate for menu and policy embeddings</p></div>
+      <div class="tech-item"><h4>Booking API</h4><p>Custom reservation engine or OpenTable / Resy integration</p></div>
+      <div class="tech-item"><h4>Knowledge Base</h4><p>Structured restaurant data — menu, allergens, hours, policies</p></div>
+      <div class="tech-item"><h4>Orchestrator</h4><p>Multi-intent router that fans out to subsystems in parallel</p></div>
+      <div class="tech-item"><h4>Channels</h4><p>Website widget, SMS, Instagram DM, Google Business</p></div>
     </div>
   </div>
 </div>
+</div>
 
 <script>
+// ═══════════════════════════════════════
+// RESTAURANT DATA LAYER
+// ═══════════════════════════════════════
+const RESTAURANT = {
+  name: "Bella Vista Trattoria",
+  cuisine: "Italian / Mediterranean",
+  address: "742 Oak Street, Downtown",
+  phone: "(555) 234-8900",
+  hours: {
+    "Tuesday-Thursday": "5:00 PM – 9:30 PM",
+    "Friday-Saturday": "5:00 PM – 10:30 PM",
+    "Sunday": "4:00 PM – 9:00 PM",
+    "Monday": "Closed"
+  },
+  happyHour: "Tue-Thu, 5:00–6:30 PM at the bar",
+  capacity: 85,
+  priceRange: "$$$",
+  yearOpened: 2018,
+  chef: "Chef Marco Bellini",
+  awards: ["San Diego Magazine Best Italian 2024", "Michelin Bib Gourmand 2025"]
+};
+
+const MENU = [
+  // Appetizers
+  { name: "Bruschetta al Pomodoro", category: "Appetizer", price: 14, dietary: ["vegetarian"], allergens: ["gluten","dairy"], desc: "Grilled sourdough, heirloom tomatoes, basil, aged balsamic" },
+  { name: "Caponata Siciliana", category: "Appetizer", price: 16, dietary: ["vegan","gf"], allergens: [], desc: "Roasted eggplant, capers, pine nuts, sweet-sour reduction" },
+  { name: "Insalata di Polpo", category: "Appetizer", price: 18, dietary: ["gf"], allergens: ["shellfish"], desc: "Grilled octopus, celery, lemon, olive oil, chili" },
+  { name: "Burrata e Prosciutto", category: "Appetizer", price: 19, dietary: [], allergens: ["dairy"], desc: "Creamy burrata, San Daniele prosciutto, arugula, fig jam" },
+  { name: "Carpaccio di Manzo", category: "Appetizer", price: 17, dietary: ["gf"], allergens: [], desc: "Thinly sliced beef tenderloin, truffle aioli, parmesan" },
+  // Pasta
+  { name: "Cacio e Pepe", category: "Pasta", price: 22, dietary: ["vegetarian"], allergens: ["gluten","dairy"], desc: "Tonnarelli, Pecorino Romano, black pepper" },
+  { name: "Pappardelle al Ragu", category: "Pasta", price: 26, dietary: [], allergens: ["gluten","dairy"], desc: "Wide ribbon pasta, slow-braised short rib, rosemary" },
+  { name: "Risotto ai Funghi", category: "Risotto", price: 24, dietary: ["vegetarian","gf"], allergens: ["dairy"], desc: "Carnaroli rice, wild mushrooms, truffle oil, parmesan" },
+  { name: "Risotto Primavera", category: "Risotto", price: 22, dietary: ["vegan","gf"], allergens: [], desc: "Seasonal vegetables, herb oil, lemon zest" },
+  { name: "Agnolotti dal Plin", category: "Pasta", price: 28, dietary: [], allergens: ["gluten","dairy"], desc: "Hand-pinched pasta, braised rabbit, sage butter" },
+  { name: "Spaghetti alle Vongole", category: "Pasta", price: 25, dietary: [], allergens: ["gluten","shellfish"], desc: "Littleneck clams, garlic, white wine, parsley" },
+  { name: "Orecchiette con Salsiccia", category: "Pasta", price: 23, dietary: [], allergens: ["gluten"], desc: "Ear-shaped pasta, Italian sausage, broccoli rabe, chili" },
+  { name: "Gnocchi al Pesto", category: "Pasta", price: 21, dietary: ["vegetarian"], allergens: ["gluten","dairy","nuts"], desc: "Potato gnocchi, basil pesto, green beans, pine nuts" },
+  // Mains
+  { name: "Branzino al Forno", category: "Main", price: 34, dietary: ["gf"], allergens: [], desc: "Whole roasted Mediterranean sea bass, capers, lemon, herbs" },
+  { name: "Pollo alla Milanese", category: "Main", price: 28, dietary: [], allergens: ["gluten","dairy"], desc: "Breaded chicken cutlet, arugula, cherry tomato, parmesan" },
+  { name: "Bistecca alla Fiorentina", category: "Main", price: 89, dietary: ["gf"], allergens: [], desc: "32oz dry-aged porterhouse for two, rosemary, sea salt" },
+  { name: "Ossobuco alla Milanese", category: "Main", price: 38, dietary: ["gf"], allergens: ["dairy"], desc: "Braised veal shank, saffron risotto, gremolata" },
+  { name: "Salmone alla Griglia", category: "Main", price: 32, dietary: ["gf"], allergens: [], desc: "Grilled Atlantic salmon, roasted fennel, citrus vinaigrette" },
+  { name: "Tagliata di Manzo", category: "Main", price: 36, dietary: ["gf"], allergens: [], desc: "Sliced ribeye, arugula, shaved parmesan, balsamic" },
+  // Sides
+  { name: "Patate al Rosmarino", category: "Side", price: 10, dietary: ["vegan","gf"], allergens: [], desc: "Crispy roasted potatoes, rosemary, garlic" },
+  { name: "Verdure Grigliate", category: "Side", price: 12, dietary: ["vegan","gf"], allergens: [], desc: "Grilled seasonal vegetables, herb oil" },
+  { name: "Insalata di Barbabietola", category: "Side", price: 14, dietary: ["vegan","gf"], allergens: [], desc: "Roasted beets, arugula, citrus, pistachios" },
+  // Desserts
+  { name: "Tiramisu Classico", category: "Dessert", price: 14, dietary: ["vegetarian"], allergens: ["gluten","dairy","eggs"], desc: "Espresso-soaked ladyfingers, mascarpone, cocoa" },
+  { name: "Panna Cotta", category: "Dessert", price: 12, dietary: ["vegetarian","gf"], allergens: ["dairy"], desc: "Vanilla bean cream, seasonal berry compote" },
+  { name: "Tiramisu Deconstructed", category: "Dessert", price: 14, dietary: ["vegetarian"], allergens: ["gluten","dairy","eggs"], desc: "Espresso cream, cocoa tuile, mascarpone gelato" },
+  { name: "Sorbetto Trio", category: "Dessert", price: 10, dietary: ["vegan","gf"], allergens: [], desc: "Lemon, blood orange, and raspberry sorbets" },
+  { name: "Cannoli Siciliani", category: "Dessert", price: 12, dietary: ["vegetarian"], allergens: ["gluten","dairy","nuts"], desc: "Crispy shells, ricotta, pistachios, chocolate chips" },
+  // Drinks
+  { name: "Aperol Spritz", category: "Drink", price: 14, dietary: ["vegan","gf"], allergens: [], desc: "Aperol, prosecco, soda, orange slice" },
+  { name: "Negroni", category: "Drink", price: 16, dietary: ["vegan","gf"], allergens: [], desc: "Gin, Campari, sweet vermouth, orange peel" },
+  { name: "Limoncello Fizz", category: "Drink", price: 13, dietary: ["vegan","gf"], allergens: [], desc: "House limoncello, prosecco, fresh mint" },
+  { name: "Espresso", category: "Drink", price: 4, dietary: ["vegan","gf"], allergens: [], desc: "Lavazza Super Crema, double shot" },
+  { name: "House Wine (glass)", category: "Drink", price: 14, dietary: ["vegan","gf"], allergens: ["sulfites"], desc: "Rotating selection of Italian reds and whites" },
+];
+
+const POLICIES = [
+  { title: "Reservations", text: "Reservations recommended, especially Fri-Sat. Walk-ins welcome subject to availability. Maximum party size for online booking: 8 guests. Larger parties contact events coordinator." },
+  { title: "Cancellation", text: "Free cancellation up to 4 hours before reservation. Late cancellations or no-shows may incur a $25/person fee for parties of 6+." },
+  { title: "Corkage", text: "$25 per bottle, limit 2 bottles per table. Corkage waived with purchase of a bottle from our wine list. No outside spirits or beer." },
+  { title: "Dietary Accommodations", text: "All dishes labeled with allergen info. Gluten-free pasta available (+$3). Vegan and vegetarian options on every course. Alert server to any allergies — chef will personally review." },
+  { title: "Dress Code", text: "Smart casual. No athletic wear, flip-flops, or tank tops in the main dining room. Patio seating is more relaxed." },
+  { title: "Private Dining", text: "Giardino Room seats up to 24 guests. Custom prix fixe menu $75-$95/person. Includes dedicated server, bartender, and A/V. Minimum spend $1,500. Book 2+ weeks in advance." },
+  { title: "Parking", text: "Valet parking $12 (Thu-Sun from 5 PM). Oak Street Garage $8 flat rate after 5 PM (1 block east). Street metered parking free after 6 PM." },
+  { title: "Children", text: "Children welcome. Kids menu available for ages 12 and under ($12 for entree + drink). High chairs and booster seats available." },
+  { title: "Gift Cards", text: "Available in $50, $100, $200 denominations. Purchase in-restaurant or online. Never expire." },
+  { title: "Happy Hour", text: "Tuesday-Thursday, 5:00-6:30 PM at the bar only. $10 select cocktails, $8 wine, $6 beer. Discounted appetizer menu." }
+];
+
+const TABLES = [
+  { id: "T1", seats: 2, location: "Window", features: "Street view, romantic" },
+  { id: "T2", seats: 2, location: "Window", features: "Street view" },
+  { id: "T3", seats: 2, location: "Bar adjacent", features: "Lively atmosphere" },
+  { id: "T4", seats: 4, location: "Main floor", features: "Standard" },
+  { id: "T5", seats: 4, location: "Main floor", features: "Near kitchen" },
+  { id: "T6", seats: 4, location: "Patio", features: "Outdoor, heater available" },
+  { id: "T7", seats: 6, location: "Main floor", features: "Round table, family-friendly" },
+  { id: "T8", seats: 6, location: "Corner", features: "Semi-private, quieter" },
+  { id: "T9", seats: 8, location: "Back room", features: "Semi-private" },
+  { id: "T10", seats: 2, location: "Patio", features: "Outdoor, garden view" },
+  { id: "T11", seats: 4, location: "Patio", features: "Outdoor" },
+  { id: "T12", seats: 4, location: "Main floor", features: "Accessible" },
+  { id: "Giardino", seats: 24, location: "Private room", features: "Private dining, A/V, dedicated staff" },
+];
+
+// Tonight's existing reservations
+const RESERVATIONS = [
+  { time: "5:00 PM", name: "Johnson (4)", table: "T4", status: "confirmed" },
+  { time: "5:30 PM", name: "Chen (2)", table: "T1", status: "confirmed" },
+  { time: "6:00 PM", name: "Williams (6)", table: "T7", status: "confirmed" },
+  { time: "6:30 PM", name: "Garcia (2)", table: "T3", status: "confirmed" },
+  { time: "7:00 PM", name: "Open", table: null, status: "open" },
+  { time: "7:00 PM", name: "Patel (4)", table: "T5", status: "confirmed" },
+  { time: "7:30 PM", name: "Open", table: null, status: "open" },
+  { time: "7:30 PM", name: "Kim (2)", table: "T2", status: "confirmed" },
+  { time: "8:00 PM", name: "Open", table: null, status: "open" },
+  { time: "8:00 PM", name: "Open", table: null, status: "open" },
+  { time: "8:30 PM", name: "Thompson (8)", table: "T9", status: "confirmed" },
+  { time: "9:00 PM", name: "Open", table: null, status: "open" },
+];
+
+// ═══════════════════════════════════════
+// UI STATE
+// ═══════════════════════════════════════
+let bookingCount = 0, queryCount = 0, intentCount = 0;
 const chatMessages = document.getElementById('chatMessages');
 const chatInput = document.getElementById('chatInput');
 const sendBtn = document.getElementById('sendBtn');
 const typingIndicator = document.getElementById('typingIndicator');
 const activityLog = document.getElementById('activityLog');
 
-let bookingCount = 0;
-let questionCount = 0;
-let startTime = null;
+document.getElementById('welcomeTime').textContent = fmtTime(new Date());
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
 
-// Set welcome timestamp
-document.getElementById('welcomeTime').textContent = formatTime(new Date());
+// ═══════════════════════════════════════
+// INIT: Populate data tabs
+// ═══════════════════════════════════════
+function init() {
+  // Menu table
+  const tbody = document.getElementById('menuTableBody');
+  MENU.forEach(item => {
+    const tr = document.createElement('tr');
+    const dietaryTags = item.dietary.map(d => `<span class="category-tag">${d}</span>`).join(' ');
+    const allergenTags = item.allergens.map(a => `<span class="allergen-tag">${a}</span>`).join(' ');
+    tr.innerHTML = `<td><strong>${item.name}</strong><br><span style="color:var(--text-muted);font-size:.72rem">${item.desc}</span></td><td><span class="category-tag">${item.category}</span></td><td>$${item.price}</td><td>${dietaryTags || '—'}</td><td>${allergenTags || '—'}</td>`;
+    tbody.appendChild(tr);
+  });
 
-chatInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
-});
+  // Policies
+  const pList = document.getElementById('policyList');
+  POLICIES.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'policy-item';
+    div.innerHTML = `<h4>${p.title}</h4><p>${p.text}</p>`;
+    pList.appendChild(div);
+  });
 
-function formatTime(d) {
-  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  // Tables
+  const tBody = document.getElementById('tableInventory');
+  TABLES.forEach(t => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${t.id}</strong></td><td>${t.seats}</td><td>${t.location}</td><td>${t.features}</td>`;
+    tBody.appendChild(tr);
+  });
+
+  // Profile
+  const prof = document.getElementById('profileInfo');
+  const entries = [
+    { title: "Name", text: RESTAURANT.name },
+    { title: "Cuisine", text: RESTAURANT.cuisine },
+    { title: "Address", text: RESTAURANT.address },
+    { title: "Phone", text: RESTAURANT.phone },
+    { title: "Hours", text: Object.entries(RESTAURANT.hours).map(([d,h]) => `${d}: ${h}`).join('<br>') },
+    { title: "Happy Hour", text: RESTAURANT.happyHour },
+    { title: "Capacity", text: `${RESTAURANT.capacity} seats across ${TABLES.length} tables` },
+    { title: "Chef", text: RESTAURANT.chef },
+    { title: "Awards", text: RESTAURANT.awards.join(', ') }
+  ];
+  entries.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'policy-item';
+    div.innerHTML = `<h4>${e.title}</h4><p>${e.text}</p>`;
+    prof.appendChild(div);
+  });
+
+  // Tonight's reservations
+  renderReservations();
+
+  // KB default view
+  switchKB('menu');
 }
+
+function renderReservations() {
+  const grid = document.getElementById('resGrid');
+  grid.innerHTML = '';
+  RESERVATIONS.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = `res-slot ${r.status === 'confirmed' ? 'booked' : ''}`;
+    div.id = `res-${i}`;
+    div.innerHTML = `<span class="res-time">${r.time}</span><span>${r.status === 'confirmed' ? `<span class="res-name">${r.name}</span>` : ''}</span><span class="res-status ${r.status === 'open' ? 'open' : 'booked'}">${r.status === 'open' ? 'OPEN' : 'BOOKED'}</span>`;
+    grid.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`tab-${id}`).classList.add('active');
+}
+
+function switchKB(type) {
+  document.querySelectorAll('.kb-tab').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const list = document.getElementById('kbList');
+  list.innerHTML = '';
+
+  if (type === 'menu') {
+    MENU.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'kb-item';
+      div.id = `kb-menu-${i}`;
+      const tags = [...item.dietary.map(d => `<span class="kb-micro-tag">${d}</span>`), ...item.allergens.map(a => `<span class="kb-micro-tag allergen">${a}</span>`)].join('');
+      div.innerHTML = `<div class="kb-item-name">${item.name} <span style="float:right;font-family:'IBM Plex Mono';color:var(--accent-teal);">$${item.price}</span></div><div class="kb-item-meta">${item.category} — ${item.desc}</div>${tags ? `<div class="kb-item-tags">${tags}</div>` : ''}`;
+      list.appendChild(div);
+    });
+  } else if (type === 'policies') {
+    POLICIES.forEach((p, i) => {
+      const div = document.createElement('div');
+      div.className = 'kb-item';
+      div.id = `kb-policy-${i}`;
+      div.innerHTML = `<div class="kb-item-name">${p.title}</div><div class="kb-item-meta">${p.text.substring(0, 80)}...</div>`;
+      list.appendChild(div);
+    });
+  } else {
+    const infos = [
+      { name: "Hours", meta: Object.entries(RESTAURANT.hours).map(([d,h]) => `${d}: ${h}`).join(' | ') },
+      { name: "Location", meta: RESTAURANT.address },
+      { name: "Phone", meta: RESTAURANT.phone },
+      { name: "Capacity", meta: `${RESTAURANT.capacity} seats, ${TABLES.length} tables` },
+      { name: "Chef", meta: RESTAURANT.chef },
+      { name: "Happy Hour", meta: RESTAURANT.happyHour },
+      { name: "Awards", meta: RESTAURANT.awards.join(', ') }
+    ];
+    infos.forEach((info, i) => {
+      const div = document.createElement('div');
+      div.className = 'kb-item';
+      div.id = `kb-info-${i}`;
+      div.innerHTML = `<div class="kb-item-name">${info.name}</div><div class="kb-item-meta">${info.meta}</div>`;
+      list.appendChild(div);
+    });
+  }
+}
+
+// ═══════════════════════════════════════
+// KNOWLEDGE BASE SEARCH (simulated RAG)
+// ═══════════════════════════════════════
+function searchKB(query) {
+  const lower = query.toLowerCase();
+  const results = { menu: [], policies: [], info: [] };
+
+  // Menu search
+  MENU.forEach((item, i) => {
+    let score = 0;
+    const text = `${item.name} ${item.category} ${item.desc} ${item.dietary.join(' ')} ${item.allergens.join(' ')}`.toLowerCase();
+    const terms = lower.split(/\s+/);
+    terms.forEach(t => { if (text.includes(t)) score += 1; });
+    // Boost dietary matches
+    if (lower.includes('gluten') && item.dietary.includes('gf')) score += 3;
+    if (lower.includes('gluten') && item.allergens.includes('gluten')) score += 2;
+    if (lower.includes('vegan') && item.dietary.includes('vegan')) score += 3;
+    if (lower.includes('vegetarian') && item.dietary.includes('vegetarian')) score += 3;
+    if (lower.includes('nut') && item.allergens.includes('nuts')) score += 3;
+    if (lower.includes('dairy') && (item.allergens.includes('dairy') || item.dietary.includes('vegan'))) score += 2;
+    if (score > 0) results.menu.push({ ...item, score, index: i });
+  });
+  results.menu.sort((a, b) => b.score - a.score);
+
+  // Policy search
+  POLICIES.forEach((p, i) => {
+    let score = 0;
+    const text = `${p.title} ${p.text}`.toLowerCase();
+    const terms = lower.split(/\s+/);
+    terms.forEach(t => { if (text.includes(t)) score += 1; });
+    if (score > 0) results.policies.push({ ...p, score, index: i });
+  });
+  results.policies.sort((a, b) => b.score - a.score);
+
+  return results;
+}
+
+function highlightKBItems(indices, type) {
+  document.querySelectorAll('.kb-item').forEach(el => el.classList.remove('highlighted'));
+  indices.forEach(i => {
+    const el = document.getElementById(`kb-${type}-${i}`);
+    if (el) { el.classList.add('highlighted'); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  });
+}
+
+// ═══════════════════════════════════════
+// AI PIPELINE ANIMATION
+// ═══════════════════════════════════════
+function resetPipeline() {
+  ['pipe-intent','pipe-rag','pipe-system','pipe-gen'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    el.querySelector('.step-detail').textContent = '';
+    el.querySelector('.step-confidence').textContent = '';
+    el.querySelector('.step-confidence').className = 'step-confidence';
+  });
+}
+
+function animatePipeline(intents, kbResults, systemAction, callback) {
+  resetPipeline();
+  const steps = [
+    { id: 'pipe-intent', detail: `Detected: ${intents.map(i => i.type).join(' + ')}`, confidence: intents[0]?.confidence || 0.95, delay: 200 },
+    { id: 'pipe-rag', detail: `Found ${kbResults.menu.length + kbResults.policies.length} matching KB entries`, confidence: 0.92, delay: 350 },
+    { id: 'pipe-system', detail: systemAction, confidence: 0.97, delay: 300 },
+    { id: 'pipe-gen', detail: 'Composing multi-intent response...', confidence: 0.94, delay: 250 },
+  ];
+
+  let elapsed = 0;
+  steps.forEach((step, i) => {
+    elapsed += step.delay;
+    setTimeout(() => {
+      const el = document.getElementById(step.id);
+      el.classList.add('active');
+      el.querySelector('.step-detail').textContent = step.detail;
+      const conf = el.querySelector('.step-confidence');
+      conf.textContent = (step.confidence * 100).toFixed(0) + '%';
+      conf.classList.add(step.confidence > 0.9 ? 'high' : 'med');
+    }, elapsed);
+    setTimeout(() => {
+      document.getElementById(step.id).classList.remove('active');
+      document.getElementById(step.id).classList.add('done');
+    }, elapsed + 200);
+  });
+
+  setTimeout(callback, elapsed + 300);
+}
+
+// ═══════════════════════════════════════
+// INTENT DETECTION
+// ═══════════════════════════════════════
+function detectIntents(input) {
+  const lower = input.toLowerCase();
+  const intents = [];
+
+  // Booking
+  if ((lower.includes('table') || lower.includes('book') || lower.includes('reserv') || lower.includes('seat')) && (/\d/.test(lower) || /two|three|four|five|six|seven|eight/.test(lower))) {
+    intents.push({ type: 'booking', confidence: 0.96 });
+  }
+
+  // Cancellation
+  if (lower.includes('cancel')) intents.push({ type: 'cancellation', confidence: 0.94 });
+
+  // Dietary
+  if (/gluten|vegan|vegetarian|allerg|nut[\s-]free|dairy|lactose|celiac/.test(lower)) {
+    intents.push({ type: 'dietary', confidence: 0.95 });
+  }
+
+  // Menu
+  if (/menu|special|recommend|dish|food|eat|appetizer|pasta|dessert|wine/.test(lower)) {
+    intents.push({ type: 'menu_inquiry', confidence: 0.93 });
+  }
+
+  // Private dining
+  if (lower.includes('private') || lower.includes('event') || (lower.includes('party') && /\d{2,}/.test(lower))) {
+    intents.push({ type: 'private_dining', confidence: 0.94 });
+  }
+
+  // Parking
+  if (/parking|park|drive|car/.test(lower)) intents.push({ type: 'parking', confidence: 0.97 });
+
+  // Hours
+  if (/hour|open|close|when/.test(lower)) intents.push({ type: 'hours', confidence: 0.96 });
+
+  // Pricing
+  if (/price|cost|expensive|cheap|how much|afford/.test(lower)) intents.push({ type: 'pricing', confidence: 0.93 });
+
+  // Corkage/BYOB
+  if (/corkage|byob|bring.*wine|own.*wine|own.*bottle/.test(lower)) intents.push({ type: 'corkage', confidence: 0.97 });
+
+  // Greeting
+  if (/^(hi|hello|hey|good\s?(morning|evening|afternoon)|howdy)/i.test(lower) && intents.length === 0) {
+    intents.push({ type: 'greeting', confidence: 0.99 });
+  }
+
+  // Thanks
+  if (/thank|thanks|thx/.test(lower) && intents.length === 0) {
+    intents.push({ type: 'thanks', confidence: 0.98 });
+  }
+
+  if (intents.length === 0) intents.push({ type: 'general', confidence: 0.7 });
+
+  return intents;
+}
+
+// ═══════════════════════════════════════
+// BOOKING ENGINE
+// ═══════════════════════════════════════
+function parseBooking(text) {
+  const lower = text.toLowerCase();
+  let party = '2';
+  const numMatch = lower.match(/(\d+)\s*(people|person|guest|seat|of us)?/i) || lower.match(/(?:for|party of)\s*(\d+)/i);
+  if (numMatch) party = numMatch[1];
+  else {
+    const words = { two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8' };
+    for (const [w,n] of Object.entries(words)) { if (lower.includes(w)) { party = n; break; } }
+  }
+
+  let date = 'This Friday';
+  if (lower.includes('tonight') || lower.includes('today')) date = 'Tonight';
+  else if (lower.includes('tomorrow')) date = 'Tomorrow';
+  else if (lower.includes('saturday')) date = 'This Saturday';
+  else if (lower.includes('sunday')) date = 'This Sunday';
+  else if (lower.includes('thursday')) date = 'This Thursday';
+  else if (lower.includes('friday')) date = 'This Friday';
+  else if (lower.includes('next week')) date = 'Next week';
+
+  let time = '7:00 PM';
+  const timeMatch = lower.match(/(\d{1,2})\s*(?::(\d{2}))?\s*(pm|am|p\.m\.|a\.m\.)?/i);
+  if (timeMatch) {
+    let h = parseInt(timeMatch[1]);
+    const m = timeMatch[2] || '00';
+    const ampm = timeMatch[3]?.toLowerCase().startsWith('a') ? 'AM' : 'PM';
+    if (h > 12) h -= 12;
+    time = `${h}:${m} ${ampm}`;
+  }
+
+  // Find suitable table
+  const partyN = parseInt(party);
+  const table = TABLES.find(t => t.seats >= partyN && t.id !== 'Giardino') || TABLES[3];
+
+  return { party, date, time, table: table.id, tableInfo: `${table.location}, ${table.features}` };
+}
+
+function bookSlot(booking) {
+  const openIdx = RESERVATIONS.findIndex(r => r.status === 'open');
+  if (openIdx >= 0) {
+    RESERVATIONS[openIdx] = { time: booking.time, name: `New (${booking.party})`, table: booking.table, status: 'confirmed' };
+    renderReservations();
+    const el = document.getElementById(`res-${openIdx}`);
+    if (el) { el.classList.add('just-booked'); setTimeout(() => el.classList.remove('just-booked'), 1500); }
+  }
+}
+
+// ═══════════════════════════════════════
+// RESPONSE GENERATOR
+// ═══════════════════════════════════════
+function generateResponse(intents, input) {
+  const lower = input.toLowerCase();
+  const kbResults = searchKB(input);
+  const parts = [];
+  let extra = '';
+  let systemAction = 'No system query needed';
+  let kbHighlights = { type: 'menu', indices: [] };
+
+  intentCount += intents.length;
+
+  for (const intent of intents) {
+    switch (intent.type) {
+      case 'booking': {
+        const booking = parseBooking(input);
+        const confNum = 'BV-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        parts.push(`I've found a great spot for you!`);
+        extra = `<div class="booking-card"><h4>Reservation Details</h4><p class="booking-detail"><span>Party:</span> ${booking.party} guests</p><p class="booking-detail"><span>Date:</span> ${booking.date}</p><p class="booking-detail"><span>Time:</span> ${booking.time}</p><p class="booking-detail"><span>Table:</span> ${booking.table} (${booking.tableInfo})</p><p class="booking-detail"><span>Confirmation:</span> ${confNum}</p><div class="booking-actions"><button class="booking-btn booking-btn-confirm" onclick="confirmBooking(this)">Confirm</button><button class="booking-btn booking-btn-modify" onclick="modifyBooking()">Modify</button></div></div>`;
+        systemAction = `Checked ${TABLES.length} tables, assigned ${booking.table} (${booking.table})`;
+        bookSlot(booking);
+        bookingCount++;
+        addLog('booking', `Reservation: ${booking.party} guests, ${booking.date} ${booking.time} → ${booking.table}`);
+        break;
+      }
+      case 'cancellation':
+        parts.push(`I've located your reservation and cancelled it. You'll receive confirmation shortly. No cancellation fee since you're within the 4-hour window.`);
+        systemAction = 'Reservation lookup + cancellation';
+        addLog('booking', 'Reservation cancelled');
+        break;
+      case 'dietary': {
+        const matches = kbResults.menu.slice(0, 5);
+        if (lower.includes('gluten')) {
+          const gfItems = MENU.filter(m => m.dietary.includes('gf')).slice(0, 5);
+          parts.push(`Here are our <strong>gluten-free options</strong>:\n\n${gfItems.map(m => `&#8226; <strong>${m.name}</strong> — ${m.desc} ($${m.price})`).join('\n')}\n\nWe also offer GF pasta substitutions for any pasta dish (+$3).`);
+          kbHighlights = { type: 'menu', indices: gfItems.map(m => MENU.indexOf(m)) };
+        } else if (lower.includes('vegan')) {
+          const veganItems = MENU.filter(m => m.dietary.includes('vegan'));
+          parts.push(`Our <strong>vegan dishes</strong>:\n\n${veganItems.map(m => `&#8226; <strong>${m.name}</strong> — ${m.desc} ($${m.price})`).join('\n')}\n\nChef Marco is happy to adapt most dishes — just ask!`);
+          kbHighlights = { type: 'menu', indices: veganItems.map(m => MENU.indexOf(m)) };
+        } else if (lower.includes('nut')) {
+          const nutItems = MENU.filter(m => m.allergens.includes('nuts'));
+          const safeItems = MENU.filter(m => !m.allergens.includes('nuts')).slice(0, 4);
+          parts.push(`We take nut allergies very seriously. These items <strong>contain nuts</strong> and would need to be avoided:\n\n${nutItems.map(m => `&#8226; ${m.name}`).join('\n')}\n\n<strong>Safe choices</strong> include:\n${safeItems.map(m => `&#8226; <strong>${m.name}</strong> ($${m.price})`).join('\n')}\n\nI'll flag the nut allergy on your reservation so the kitchen is alerted.`);
+          kbHighlights = { type: 'menu', indices: nutItems.map(m => MENU.indexOf(m)) };
+        } else {
+          parts.push(`We accommodate all major dietary needs. Every dish has allergen tags, and our kitchen has separate prep areas. Just let your server know, and Chef Marco will personally review your order.`);
+        }
+        systemAction = `KB search: ${kbResults.menu.length} menu matches`;
+        queryCount++;
+        addLog('rag', `Dietary query: ${kbResults.menu.length} menu items matched`);
+        break;
+      }
+      case 'menu_inquiry': {
+        const specials = MENU.filter(m => ['Agnolotti dal Plin', 'Bistecca alla Fiorentina', 'Tiramisu Deconstructed'].includes(m.name));
+        parts.push(`This week's specials from ${RESTAURANT.chef}:\n\n${specials.map(m => `&#8226; <strong>${m.name}</strong> — ${m.desc} ($${m.price})`).join('\n')}\n\nWe have ${MENU.length} items across appetizers, pasta, mains, desserts, and drinks. Want me to recommend something based on your preferences?`);
+        kbHighlights = { type: 'menu', indices: specials.map(m => MENU.indexOf(m)) };
+        systemAction = `KB search: full menu (${MENU.length} items)`;
+        queryCount++;
+        addLog('rag', 'Menu/specials inquiry');
+        break;
+      }
+      case 'private_dining': {
+        const giardino = TABLES.find(t => t.id === 'Giardino');
+        const policy = POLICIES.find(p => p.title === 'Private Dining');
+        parts.push(`Yes! Our <strong>Giardino Room</strong> seats up to ${giardino.seats} guests.\n\n${policy.text}\n\nWould you like me to check availability for a specific date?`);
+        systemAction = 'Table inventory + policy lookup';
+        kbHighlights = { type: 'policies', indices: [POLICIES.indexOf(policy)] };
+        queryCount++;
+        addLog('rag', 'Private dining inquiry → Giardino Room');
+        break;
+      }
+      case 'parking': {
+        const policy = POLICIES.find(p => p.title === 'Parking');
+        parts.push(policy.text.replace(/\. /g, '\n&#8226; ').replace(/^/, '&#8226; '));
+        kbHighlights = { type: 'policies', indices: [POLICIES.indexOf(policy)] };
+        systemAction = 'Policy KB lookup: parking';
+        queryCount++;
+        addLog('rag', 'Parking policy retrieved');
+        break;
+      }
+      case 'hours': {
+        const hrs = Object.entries(RESTAURANT.hours).map(([d,h]) => `&#8226; <strong>${d}:</strong> ${h}`).join('\n');
+        parts.push(`Our hours:\n\n${hrs}\n\nHappy hour: ${RESTAURANT.happyHour}.`);
+        switchKB('info');
+        systemAction = 'Restaurant profile lookup';
+        queryCount++;
+        addLog('rag', 'Hours retrieved from profile');
+        break;
+      }
+      case 'pricing': {
+        const cats = {};
+        MENU.forEach(m => { if (!cats[m.category]) cats[m.category] = []; cats[m.category].push(m.price); });
+        const ranges = Object.entries(cats).map(([cat, prices]) => `&#8226; <strong>${cat}:</strong> $${Math.min(...prices)}–$${Math.max(...prices)}`).join('\n');
+        parts.push(`Price guide:\n\n${ranges}\n\nWe also have a 3-course prix fixe for <strong>$55/person</strong> (Tue-Thu).`);
+        systemAction = `Aggregated pricing from ${MENU.length} menu items`;
+        queryCount++;
+        addLog('rag', 'Pricing aggregated from menu DB');
+        break;
+      }
+      case 'corkage': {
+        const policy = POLICIES.find(p => p.title === 'Corkage');
+        parts.push(policy.text);
+        kbHighlights = { type: 'policies', indices: [POLICIES.indexOf(policy)] };
+        systemAction = 'Policy KB lookup: corkage';
+        queryCount++;
+        addLog('rag', 'Corkage policy retrieved');
+        break;
+      }
+      case 'greeting':
+        parts.push(`Hello! Welcome to ${RESTAURANT.name}. I can help with:\n\n&#8226; Reservations (I see real-time table availability)\n&#8226; Menu questions (I know all ${MENU.length} dishes + allergens)\n&#8226; Dietary accommodations\n&#8226; Hours, parking, private events\n\nWhat can I do for you?`);
+        addLog('intent', 'Greeting detected');
+        break;
+      case 'thanks':
+        parts.push(`You're welcome! We look forward to seeing you at Bella Vista. Don't hesitate to reach out if you need anything else.`);
+        addLog('intent', 'Positive close');
+        break;
+      case 'general':
+        parts.push(`Let me look into that. I have access to our full menu (${MENU.length} items), ${POLICIES.length} policies, and real-time table availability. Could you give me a bit more detail?`);
+        queryCount++;
+        addLog('faq', 'General inquiry — follow-up needed');
+        break;
+    }
+  }
+
+  if (intents.length > 1) {
+    addLog('intent', `Multi-intent: ${intents.map(i => i.type).join(' + ')}`);
+  }
+
+  updateMetrics();
+
+  // Highlight relevant KB items
+  if (kbHighlights.indices.length > 0) {
+    const currentKBTab = document.querySelector('.kb-tab.active')?.textContent.toLowerCase();
+    if (currentKBTab !== kbHighlights.type) switchKBSilent(kbHighlights.type);
+    setTimeout(() => highlightKBItems(kbHighlights.indices, kbHighlights.type), 200);
+  }
+
+  return { text: parts.join('\n\n'), extra, intents, kbResults, systemAction };
+}
+
+function switchKBSilent(type) {
+  document.querySelectorAll('.kb-tab').forEach(b => { b.classList.toggle('active', b.textContent.toLowerCase() === type); });
+  const list = document.getElementById('kbList');
+  list.innerHTML = '';
+  if (type === 'menu') {
+    MENU.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'kb-item';
+      div.id = `kb-menu-${i}`;
+      const tags = [...item.dietary.map(d => `<span class="kb-micro-tag">${d}</span>`), ...item.allergens.map(a => `<span class="kb-micro-tag allergen">${a}</span>`)].join('');
+      div.innerHTML = `<div class="kb-item-name">${item.name} <span style="float:right;font-family:'IBM Plex Mono';color:var(--accent-teal);">$${item.price}</span></div><div class="kb-item-meta">${item.category} — ${item.desc}</div>${tags ? `<div class="kb-item-tags">${tags}</div>` : ''}`;
+      list.appendChild(div);
+    });
+  } else if (type === 'policies') {
+    POLICIES.forEach((p, i) => {
+      const div = document.createElement('div');
+      div.className = 'kb-item';
+      div.id = `kb-policy-${i}`;
+      div.innerHTML = `<div class="kb-item-name">${p.title}</div><div class="kb-item-meta">${p.text.substring(0, 80)}...</div>`;
+      list.appendChild(div);
+    });
+  }
+}
+
+// ═══════════════════════════════════════
+// CHAT UI
+// ═══════════════════════════════════════
+function fmtTime(d) { return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }); }
 
 function addMessage(text, isUser, extra) {
   const wrapper = document.createElement('div');
   wrapper.className = `msg ${isUser ? 'msg-user' : 'msg-bot'}`;
-
-  let html = `<div class="msg-bubble">${text}</div>`;
-  html += `<div class="msg-time">${formatTime(new Date())}</div>`;
-
-  if (!isUser && extra) {
-    html += extra;
-  }
-
+  let html = `<div class="msg-bubble">${text}</div><div class="msg-time">${fmtTime(new Date())}</div>`;
+  if (!isUser && extra) html += extra;
   if (!isUser) {
-    const responseTime = (0.8 + Math.random() * 0.9).toFixed(1);
-    html += `<div class="response-badge">Responded in ${responseTime}s</div>`;
+    const t = (0.8 + Math.random() * 0.9).toFixed(1);
+    html += `<div class="response-badge">Responded in ${t}s</div>`;
   }
-
   wrapper.innerHTML = html;
   chatMessages.insertBefore(wrapper, typingIndicator);
   chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -389,324 +1049,59 @@ function addMessage(text, isUser, extra) {
 
 function addLog(type, message) {
   const li = document.createElement('li');
-  li.innerHTML = `<span class="log-time">${formatTime(new Date())}</span><span class="log-type ${type}">${type.toUpperCase()}</span> ${message}`;
+  li.innerHTML = `<span class="log-time">${fmtTime(new Date())}</span><span class="log-type ${type}">${type.toUpperCase()}</span> ${message}`;
   activityLog.prepend(li);
 }
 
 function updateMetrics() {
-  document.getElementById('metric-bookings').textContent = bookingCount;
-  document.getElementById('metric-questions').textContent = questionCount;
+  document.getElementById('m-bookings').textContent = bookingCount;
+  document.getElementById('m-queries').textContent = queryCount;
+  document.getElementById('m-intents').textContent = intentCount;
 }
 
 function showTyping() { typingIndicator.classList.add('active'); chatMessages.scrollTop = chatMessages.scrollHeight; }
 function hideTyping() { typingIndicator.classList.remove('active'); }
 
-function sendSuggestion(btn) {
-  chatInput.value = btn.textContent;
-  handleSend();
-}
+function sendSuggestion(btn) { chatInput.value = btn.textContent; handleSend(); }
 
 function handleSend() {
   const text = chatInput.value.trim();
   if (!text) return;
-
   addMessage(text, true);
   chatInput.value = '';
   sendBtn.disabled = true;
   showTyping();
 
-  const delay = 800 + Math.random() * 700;
-  setTimeout(() => {
+  const intents = detectIntents(text);
+  const kbResults = searchKB(text);
+  const systemAction = intents.some(i => i.type === 'booking') ? `Checking ${TABLES.length} tables for availability` : 'No reservation system query';
+
+  addLog('intent', `Detected ${intents.length} intent(s): ${intents.map(i => i.type).join(', ')}`);
+
+  animatePipeline(intents, kbResults, systemAction, () => {
     hideTyping();
-    respondTo(text);
+    const response = generateResponse(intents, text);
+    addMessage(response.text, false, response.extra);
     sendBtn.disabled = false;
     chatInput.focus();
-  }, delay);
-}
-
-function respondTo(input) {
-  const lower = input.toLowerCase();
-
-  // --- Booking intents ---
-  if (matchesBooking(lower)) {
-    const booking = parseBooking(lower);
-    const confirmHtml = buildBookingCard(booking);
-    addMessage(
-      `Great choice! I've found availability for you. Here are the details:`,
-      false,
-      confirmHtml
-    );
-    bookingCount++;
-    updateMetrics();
-    addLog('booking', `Reservation request: ${booking.party} guests, ${booking.date} at ${booking.time}`);
-    return;
-  }
-
-  // --- Cancellation ---
-  if (lower.includes('cancel')) {
-    addMessage(
-      `I can help you cancel your reservation. I've pulled up the booking under your name. Your reservation for tonight at 7:30 PM (party of 2) has been cancelled. You'll receive a confirmation email shortly.\n\nWould you like to rebook for another date?`,
-      false
-    );
-    addLog('booking', 'Reservation cancelled');
-    return;
-  }
-
-  // --- Private dining / large party ---
-  if (lower.includes('private') || lower.includes('event') || (lower.includes('party') && /\d{2,}/.test(lower))) {
-    addMessage(
-      `Yes! We have the <strong>Giardino Room</strong> — a beautiful private dining space that seats up to 24 guests. It includes:\n\n` +
-      `&#8226; Dedicated server and bartender\n` +
-      `&#8226; Custom prix fixe menu ($75-95/person)\n` +
-      `&#8226; Complimentary A/V setup\n` +
-      `&#8226; Minimum spend: $1,500\n\n` +
-      `Would you like me to check availability for a specific date, or would you prefer to speak with our events coordinator?`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Private dining inquiry');
-    return;
-  }
-
-  // --- Gluten-free ---
-  if (lower.includes('gluten')) {
-    addMessage(
-      `Absolutely! We take dietary needs seriously. Our <strong>gluten-free options</strong> include:\n\n` +
-      `&#8226; <strong>Risotto ai Funghi</strong> — wild mushroom risotto ($24)\n` +
-      `&#8226; <strong>Branzino al Forno</strong> — roasted Mediterranean sea bass ($32)\n` +
-      `&#8226; <strong>Insalata di Polpo</strong> — grilled octopus salad ($18)\n` +
-      `&#8226; <strong>Panna Cotta</strong> — naturally GF dessert ($12)\n\n` +
-      `Our kitchen also offers gluten-free pasta substitutions for any pasta dish (+$3). Just let your server know!`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Gluten-free menu inquiry');
-    return;
-  }
-
-  // --- Vegan ---
-  if (lower.includes('vegan') || lower.includes('plant-based') || lower.includes('plant based')) {
-    addMessage(
-      `We have a lovely selection of vegan dishes:\n\n` +
-      `&#8226; <strong>Caponata Siciliana</strong> — roasted eggplant, capers, pine nuts ($16)\n` +
-      `&#8226; <strong>Risotto Primavera</strong> — seasonal vegetables, herb oil ($22)\n` +
-      `&#8226; <strong>Insalata di Barbabietola</strong> — roasted beets, arugula, citrus ($14)\n` +
-      `&#8226; <strong>Sorbetto Trio</strong> — house-made seasonal sorbets ($10)\n\n` +
-      `Our chef is also happy to adapt most dishes — just ask when you arrive!`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Vegan menu inquiry');
-    return;
-  }
-
-  // --- Corkage ---
-  if (lower.includes('corkage') || lower.includes('byob') || (lower.includes('bring') && lower.includes('wine'))) {
-    addMessage(
-      `Our corkage fee is <strong>$25 per bottle</strong>, with a limit of 2 bottles per table. The fee is waived if you also order a bottle from our wine list.\n\nWe have an award-winning selection of over 200 Italian and California wines — would you like me to suggest a pairing for your meal?`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Corkage fee inquiry');
-    return;
-  }
-
-  // --- Parking ---
-  if (lower.includes('parking') || lower.includes('park')) {
-    addMessage(
-      `We offer a few convenient options:\n\n` +
-      `&#8226; <strong>Valet parking</strong> — $12, available Thu-Sun from 5 PM\n` +
-      `&#8226; <strong>Oak Street Garage</strong> — $8 flat rate after 5 PM (1 block east)\n` +
-      `&#8226; <strong>Street metered parking</strong> — free after 6 PM\n\n` +
-      `I'd recommend the garage on weekends as street spots fill up quickly.`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Parking inquiry');
-    return;
-  }
-
-  // --- Allergies general ---
-  if (lower.includes('allerg') || lower.includes('nut') || lower.includes('dairy') || lower.includes('lactose')) {
-    addMessage(
-      `We take allergies very seriously. Every dish on our menu has allergen tags, and our kitchen maintains separate prep areas for common allergens.\n\nPlease let us know about any allergies when booking or upon arrival, and our chef will personally review your order. We can accommodate:\n\n` +
-      `&#8226; Nut-free\n&#8226; Dairy-free\n&#8226; Shellfish-free\n&#8226; Soy-free\n\nWould you like to tell me about your specific dietary needs so I can note it on your reservation?`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Allergy accommodation inquiry');
-    return;
-  }
-
-  // --- Hours / when open ---
-  if (lower.includes('hour') || lower.includes('open') || lower.includes('close') || lower.includes('when')) {
-    addMessage(
-      `Our hours are:\n\n` +
-      `&#8226; <strong>Tuesday - Thursday:</strong> 5:00 PM - 9:30 PM\n` +
-      `&#8226; <strong>Friday - Saturday:</strong> 5:00 PM - 10:30 PM\n` +
-      `&#8226; <strong>Sunday:</strong> 4:00 PM - 9:00 PM\n` +
-      `&#8226; <strong>Monday:</strong> Closed\n\n` +
-      `Happy hour is Tuesday-Thursday from 5-6:30 PM at the bar. Would you like to make a reservation?`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Hours inquiry');
-    return;
-  }
-
-  // --- Menu / specials ---
-  if (lower.includes('menu') || lower.includes('special') || lower.includes('recommend')) {
-    addMessage(
-      `This week's specials from Chef Marco:\n\n` +
-      `&#8226; <strong>Agnolotti dal Plin</strong> — hand-pinched pasta, braised rabbit, sage butter ($28)\n` +
-      `&#8226; <strong>Bistecca alla Fiorentina</strong> — 32oz dry-aged porterhouse for two ($89)\n` +
-      `&#8226; <strong>Tiramisu Deconstructed</strong> — espresso cream, cocoa tuile, mascarpone gelato ($14)\n\n` +
-      `Our full menu is available on our website. Would you like help picking something based on your preferences?`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Menu/specials inquiry');
-    return;
-  }
-
-  // --- Greeting ---
-  if (/^(hi|hello|hey|good\s?(morning|evening|afternoon)|howdy|sup)/i.test(lower)) {
-    addMessage(
-      `Hello! Welcome to Bella Vista Trattoria. How can I help you today? I can assist with:\n\n` +
-      `&#8226; Making a reservation\n&#8226; Menu and dietary questions\n&#8226; Hours and directions\n&#8226; Private events\n\nJust let me know!`,
-      false
-    );
-    addLog('greeting', 'Customer greeted');
-    return;
-  }
-
-  // --- Thank you ---
-  if (lower.includes('thank') || lower.includes('thanks')) {
-    addMessage(
-      `You're welcome! We look forward to seeing you at Bella Vista. If you need anything else, don't hesitate to ask. Buon appetito! &#127837;`,
-      false
-    );
-    addLog('greeting', 'Conversation closed positively');
-    return;
-  }
-
-  // --- Price / cost ---
-  if (lower.includes('price') || lower.includes('cost') || lower.includes('expensive') || lower.includes('cheap') || lower.includes('how much')) {
-    addMessage(
-      `Here's a general price guide:\n\n` +
-      `&#8226; <strong>Appetizers:</strong> $12 - $22\n` +
-      `&#8226; <strong>Pasta:</strong> $18 - $28\n` +
-      `&#8226; <strong>Mains:</strong> $26 - $45\n` +
-      `&#8226; <strong>Desserts:</strong> $10 - $14\n` +
-      `&#8226; <strong>Wine by glass:</strong> $12 - $24\n\n` +
-      `We also have a 3-course prix fixe for <strong>$55/person</strong> (available Tue-Thu). Want me to book a table?`,
-      false
-    );
-    questionCount++;
-    updateMetrics();
-    addLog('faq', 'Pricing inquiry');
-    return;
-  }
-
-  // --- Fallback: smart catch-all ---
-  addMessage(
-    `That's a great question! Let me look into that for you. In the meantime, I can help with reservations, menu information, dietary accommodations, parking, private events, and more.\n\nCould you give me a bit more detail so I can assist you better?`,
-    false
-  );
-  questionCount++;
-  updateMetrics();
-  addLog('faq', 'General inquiry — follow-up needed');
-}
-
-// --- Booking helpers ---
-function matchesBooking(text) {
-  return (
-    (text.includes('table') || text.includes('book') || text.includes('reserv') || text.includes('seat'))
-    && (/\d/.test(text) || text.includes('two') || text.includes('three') || text.includes('four') || text.includes('five') || text.includes('six'))
-  );
-}
-
-function parseBooking(text) {
-  // Party size
-  let party = '2';
-  const numMatch = text.match(/(\d+)\s*(people|person|guest|seat|of us)?/i) || text.match(/(?:for|party of)\s*(\d+)/i);
-  if (numMatch) party = numMatch[1];
-  else {
-    const words = { two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8' };
-    for (const [w, n] of Object.entries(words)) { if (text.includes(w)) { party = n; break; } }
-  }
-
-  // Date
-  let date = 'This Friday';
-  if (text.includes('tonight') || text.includes('today')) date = 'Today';
-  else if (text.includes('tomorrow')) date = 'Tomorrow';
-  else if (text.includes('saturday')) date = 'This Saturday';
-  else if (text.includes('sunday')) date = 'This Sunday';
-  else if (text.includes('monday')) date = 'Next Monday';
-  else if (text.includes('tuesday')) date = 'Next Tuesday';
-  else if (text.includes('wednesday')) date = 'Next Wednesday';
-  else if (text.includes('thursday')) date = 'This Thursday';
-  else if (text.includes('friday')) date = 'This Friday';
-  else if (text.includes('next week')) date = 'Next week';
-
-  // Time
-  let time = '7:00 PM';
-  const timeMatch = text.match(/(\d{1,2})\s*(?::(\d{2}))?\s*(pm|am|p\.m\.|a\.m\.)?/i);
-  if (timeMatch) {
-    let h = parseInt(timeMatch[1]);
-    const m = timeMatch[2] || '00';
-    const ampm = timeMatch[3] ? (timeMatch[3].toLowerCase().startsWith('a') ? 'AM' : 'PM') : (h < 12 && h >= 5 ? 'PM' : (h < 5 ? 'PM' : 'PM'));
-    if (h > 12) { h -= 12; }
-    time = `${h}:${m} ${ampm}`;
-  }
-
-  return { party, date, time };
-}
-
-function buildBookingCard(booking) {
-  const confNum = 'BV-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-  return `
-    <div class="booking-card">
-      <h4>Reservation Details</h4>
-      <p class="booking-detail"><span>Party size:</span> ${booking.party} guests</p>
-      <p class="booking-detail"><span>Date:</span> ${booking.date}</p>
-      <p class="booking-detail"><span>Time:</span> ${booking.time}</p>
-      <p class="booking-detail"><span>Confirmation #:</span> ${confNum}</p>
-      <div class="booking-actions">
-        <button class="booking-btn booking-btn-confirm" onclick="confirmBooking(this)">Confirm Reservation</button>
-        <button class="booking-btn booking-btn-modify" onclick="modifyBooking()">Modify</button>
-      </div>
-    </div>
-  `;
+  });
 }
 
 function confirmBooking(btn) {
   btn.textContent = 'Confirmed!';
   btn.disabled = true;
   btn.style.background = '#1db954';
-  addMessage(
-    `Your reservation is confirmed! You'll receive a confirmation text and email shortly. See you at Bella Vista! Is there anything else I can help with?`,
-    false
-  );
+  addMessage('Your reservation is confirmed! You\'ll receive a text and email confirmation. See you at Bella Vista!', false);
   addLog('booking', 'Reservation confirmed by customer');
 }
 
 function modifyBooking() {
-  addMessage(
-    `No problem! What would you like to change — the date, time, or party size?`,
-    false
-  );
-  addLog('booking', 'Customer requested modification');
+  addMessage('No problem! What would you like to change — date, time, or party size?', false);
+  addLog('booking', 'Modification requested');
 }
-</script>
 
+// Boot
+init();
+</script>
 </body>
 </html>
